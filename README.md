@@ -1,4 +1,4 @@
-# Visual Rust (working name)
+# Oxidoscope
 
 An IDE extension for **VS Code** and **JetBrains IDEs** that opens a live visual preview of a Rust file beside the editor, the way Markdown previews work, and shows a relationship graph when you point at a module.
 
@@ -33,7 +33,7 @@ An IDE extension for **VS Code** and **JetBrains IDEs** that opens a live visual
 ## Proposed repository layout
 
 ```
-visual-rust/
+oxidoscope/
 ├── crates/        # Rust: IR, syntax + semantic analyzers, sidecar server, wasm wrapper, CLI
 ├── ui/            # Shared preview web app (one bundle, used by both IDEs)
 ├── editors/
@@ -41,3 +41,7 @@ visual-rust/
 │   └── jetbrains/ # Kotlin plugin
 └── docs/
 ```
+
+## License
+
+[MIT](LICENSE)

@@ -67,14 +67,14 @@ flowchart LR
   end
   subgraph UI["Shared preview UI (one bundle)"]
     APP["React app<br/>xyflow + ELK.js"]
-    WASM["vr-syntax (WASM)<br/>tier S analysis"]
+    WASM["oxidoscope-syntax (WASM)<br/>tier S analysis"]
   end
-  SRV["vr-server (native sidecar)<br/>tier P: ra_ap_* crates"]
+  SRV["oxidoscope-server (native sidecar)<br/>tier P: ra_ap_* crates"]
   VS -- "webview postMessage" --> APP
   JB -- "JCEF JBCefJSQuery" --> APP
   APP --> WASM
-  VS -- "LSP + visualRust/* requests" --> SRV
-  JB -- "LSP + visualRust/* requests" --> SRV
+  VS -- "LSP + oxidoscope/* requests" --> SRV
+  JB -- "LSP + oxidoscope/* requests" --> SRV
 ```
 
 **Data flow for the per-file preview (tier S):**
@@ -87,7 +87,7 @@ flowchart LR
 **Data flow for module relationships (tier P):**
 
 1. The shell starts the sidecar on first use. The LSP client syncs open buffers to it.
-2. A module view or hover sends `visualRust/moduleGraph {uri, position}`.
+2. A module view or hover sends `oxidoscope/moduleGraph {uri, position}`.
 3. The sidecar queries its live `AnalysisHost` (rust-analyzer's incremental salsa database) and returns the IR.
 4. For hovers, the sidecar answers standard `textDocument/hover` with a compact static diagram and an *Open in preview* command link.
 
@@ -97,12 +97,12 @@ flowchart LR
 
 | Crate | Responsibility | Key dependencies |
 |-------|----------------|------------------|
-| `vr-ir` | Graph IR types; serde; TypeScript and Kotlin type generation | `serde`, `typeshare` |
-| `vr-syntax` | Tier S extractors: file map (V1), local type edges (V2-S), flowchart (V3), local call graph (V4-S) | `ra_ap_syntax` |
-| `vr-semantic` | Tier P: module graph (V5), resolved type edges, call hierarchy, trait map (V6). The **only** crate that touches `ra_ap_ide` and `ra_ap_hir` | `ra_ap_ide`, `ra_ap_hir`, `ra_ap_load-cargo` |
-| `vr-server` | LSP sidecar: document sync, `visualRust/*` requests, hover | `lsp-server` (rust-analyzer's own) or `tower-lsp-server` |
-| `vr-wasm` | `wasm-bindgen` wrapper around `vr-syntax` | `wasm-bindgen`, `serde-wasm-bindgen` |
-| `vr-cli` | `vr dump --view flowchart --format json\|mermaid\|dot\|svg file.rs`, used for tests, CI, docs and power users | `clap` |
+| `oxidoscope-ir` | Graph IR types; serde; TypeScript and Kotlin type generation | `serde`, `typeshare` |
+| `oxidoscope-syntax` | Tier S extractors: file map (V1), local type edges (V2-S), flowchart (V3), local call graph (V4-S) | `ra_ap_syntax` |
+| `oxidoscope-semantic` | Tier P: module graph (V5), resolved type edges, call hierarchy, trait map (V6). The **only** crate that touches `ra_ap_ide` and `ra_ap_hir` | `ra_ap_ide`, `ra_ap_hir`, `ra_ap_load-cargo` |
+| `oxidoscope-server` | LSP sidecar: document sync, `oxidoscope/*` requests, hover | `lsp-server` (rust-analyzer's own) or `tower-lsp-server` |
+| `oxidoscope-wasm` | `wasm-bindgen` wrapper around `oxidoscope-syntax` | `wasm-bindgen`, `serde-wasm-bindgen` |
+| `oxidoscope` (CLI) | `oxidoscope dump --view flowchart --format json\|mermaid\|dot\|svg file.rs`, used for tests, CI, docs and power users | `clap` |
 
 **Why `ra_ap_syntax` rather than tree-sitter for tier S:**
 
@@ -166,7 +166,7 @@ The sidecar is a **minimal LSP server** with LSP framing over stdio.
 | `initialize` | standard | Advertise **only** `textDocumentSync` and, optionally, `hoverProvider`. No diagnostics or completion, so nothing competes with rust-analyzer or RustRover |
 | `textDocument/didOpen`, `didChange` | standard | Unsaved buffer content, handled for us by the LSP client libraries |
 | `textDocument/hover` | standard | Module-relationship hover card for UX2, one implementation for both IDEs |
-| `visualRust/moduleGraph`, `typeGraph`, `callGraph`, `traitMap` | custom request | Return graph IR for a URI and position, with options such as depth, visibility and focus |
+| `oxidoscope/moduleGraph`, `typeGraph`, `callGraph`, `traitMap` | custom request | Return graph IR for a URI and position, with options such as depth, visibility and focus |
 | `$/progress` | standard | Indexing progress |
 
 **Why LSP rather than a bespoke JSON-RPC protocol:** both IDE families have free, maintained LSP clients that handle process lifecycle, restarts, buffer sync and logging:
@@ -225,9 +225,15 @@ The mock host lets the whole UI be developed and tested in a normal browser with
 ### 7. Repository, build and CI
 
 ```
-visual-rust/
+oxidoscope/
 ├── Cargo.toml                 # cargo workspace
-├── crates/{vr-ir,vr-syntax,vr-semantic,vr-server,vr-wasm,vr-cli}/
+├── crates/
+│   ├── ir/                    # oxidoscope-ir
+│   ├── syntax/                # oxidoscope-syntax
+│   ├── semantic/              # oxidoscope-semantic
+│   ├── server/                # oxidoscope-server
+│   ├── wasm/                  # oxidoscope-wasm
+│   └── cli/                   # oxidoscope (binary; `cargo install oxidoscope`)
 ├── ui/                        # Vite + React app (pnpm workspace member)
 ├── editors/vscode/            # pnpm workspace member
 ├── editors/jetbrains/         # Gradle project
@@ -250,7 +256,7 @@ visual-rust/
 
 ### 8. Licensing
 
-- **Proposed:** `MIT OR Apache-2.0`, the Rust ecosystem convention.
+- **Chosen:** MIT (see `LICENSE`).
 - **Compatible as dependencies:** `ra_ap_*` (MIT/Apache), xyflow (MIT), ELK.js (EPL-2.0, used unmodified), LSP4IJ (EPL-2.0).
 - **Do not copy code from** Crabviz (AGPL-3.0). For `cargo-modules` (MPL-2.0), re-implement instead of copying files.
 
@@ -268,7 +274,7 @@ visual-rust/
 
 | # | Risk | Impact | Mitigation | Spike |
 |---|------|--------|------------|-------|
-| R1 | `ra_ap_*` API churn | Ongoing maintenance | Confine it to `vr-semantic`; pin versions and bump monthly; keep tree-sitter as the tier S fallback | S6 |
+| R1 | `ra_ap_*` API churn | Ongoing maintenance | Confine it to `oxidoscope-semantic`; pin versions and bump monthly; keep tree-sitter as the tier S fallback | S6 |
 | R2 | `ra_ap_syntax` cannot be built or is too large for `wasm32` | MVP architecture | Fall back to `web-tree-sitter` | S1 |
 | R3 | Flowcharts are unreadable for real functions (long `match`es, closures, iterator chains) | Core value | Collapse rules, "summarise iterator chain" nodes, and testing on real crates | S2 |
 | R4 | JCEF quirks: remote and split mode, DevTools access, rendering glitches | JetBrains UX | Self-contained bundle; a static SVG fallback; test in a real split-mode setup | S3 |
@@ -276,4 +282,3 @@ visual-rust/
 | R6 | `TextEditorWithPreview` around `.rs` files conflicts with the Rust plugin | JetBrains UX | Use the tool-window option instead | S5 |
 | R7 | The sidecar LSP clashes with rust-analyzer or RustRover (duplicate features, focus stealing) | Both IDEs | Advertise minimal capabilities; integration tests | S7 |
 | R8 | A second semantic engine doubles memory on large workspaces | Adoption | Lazy start, an off switch, and later an option to reuse rust-analyzer in VS Code | S6 |
-| R9 | Name collision: an archived 2015-era Visual Studio extension was called "VisualRust" | Marketplace or search confusion | Pick a distinct name before publishing | – |

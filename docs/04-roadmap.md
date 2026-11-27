@@ -16,7 +16,7 @@ Small throwaway prototypes that remove the risks listed in [03-architecture.md](
 
 ## Phase 1: MVP (VS Code, tier S, no native binary)
 
-- Cargo workspace with `vr-ir`, `vr-syntax`, `vr-wasm` and `vr-cli`, plus the `ui/` app and `editors/vscode`.
+- Cargo workspace with `oxidoscope-ir`, `oxidoscope-syntax`, `oxidoscope-wasm` and the `oxidoscope` CLI, plus the `ui/` app and `editors/vscode`.
 - **V1 file map** and **V3 function flowchart**, with **V2 type relationships within the file**.
 - Preview to the side, live updates on edit, caret sync, click to reveal, theme support.
 - Export to Mermaid and SVG.
@@ -35,7 +35,7 @@ Small throwaway prototypes that remove the risks listed in [03-architecture.md](
 
 ## Phase 3: Project tier (sidecar)
 
-- `vr-semantic` and `vr-server`; LSP clients in both shells; lazy start; progress reporting.
+- `oxidoscope-semantic` and `oxidoscope-server`; LSP clients in both shells; lazy start; progress reporting.
 - **V5 module relationships**, from both the preview and the **hover** (UX2).
 - **V2** with types resolved across the crate, and **V4 call graph** across the workspace.
 - Per-platform binary packaging (platform-specific VSIX files; bundled or downloaded binaries for JetBrains).
@@ -63,13 +63,13 @@ Small throwaway prototypes that remove the risks listed in [03-architecture.md](
 | D2 | MVP views | File map + flowchart, file map + call graph, or module graph first | **File map + flowchart.** Most "what does this code do" value, and syntax-only |
 | D3 | Tier S parser | `ra_ap_syntax` or tree-sitter-rust | **`ra_ap_syntax`**, subject to S1 |
 | D4 | UI framework | React or Svelte | **React** for ecosystem and contributor pool. Svelte is a fine alternative |
-| D5 | License | `MIT OR Apache-2.0`, MPL-2.0, or other | **`MIT OR Apache-2.0`** |
+| D5 | License | `MIT OR Apache-2.0`, MIT, MPL-2.0, or other | ✅ **Decided: MIT** |
 | D6 | Minimum JetBrains version | 2025.2, 2025.3 or 2026.1 | **2025.3**: unified distribution, LSP API without a subscription |
-| D7 | Project name | "Visual Rust", or another name | **Pick a distinct name.** "VisualRust" was an older Visual Studio extension |
+| D7 | Project name | "Visual Rust", or another name | ✅ **Decided: Oxidoscope.** Free on crates.io, npm, the VS Code Marketplace, Open VSX, JetBrains Marketplace and GitHub (checked 2026-11-27) |
 | D8 | AI narration (V9) in scope? | Yes, later, or never | **Later and opt-in.** Keep the core deterministic and local |
 
 ## Immediate next steps
 
-1. Review these docs and settle D1–D8, or override the recommendations.
-2. `git init` and scaffold the monorepo skeleton: cargo workspace, Vite UI, VS Code extension stub.
+1. Settle the remaining decisions (D1–D4, D6, D8), or accept the recommendations.
+2. Scaffold the monorepo skeleton: cargo workspace, Vite UI, VS Code extension stub.
 3. Run spikes **S1** (WASM parser), **S2** (flowchart readability) and **S3** (one UI in both IDEs).
