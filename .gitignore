@@ -1,0 +1,23 @@
+# Rust
+/target/
+
+# Node / UI
+node_modules/
+dist/
+*.vsix
+editors/vscode/media/ui/
+
+# JetBrains plugin build
+editors/jetbrains/.gradle/
+editors/jetbrains/build/
+editors/jetbrains/.intellijPlatform/
+editors/jetbrains/src/main/resources/ui/
+
+# IDE / OS
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+
+# Local tool config
+.mcp.json

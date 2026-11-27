@@ -1,0 +1,58 @@
+{
+  "name": "oxidoscope",
+  "displayName": "Oxidoscope",
+  "description": "Live visual preview of Rust code: file maps, function flowcharts and module relationships",
+  "version": "0.0.1",
+  "publisher": "oxidoscope",
+  "license": "MIT",
+  "repository": "https://github.com/ranjith-suram/oxidoscope",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Visualization",
+    "Programming Languages"
+  ],
+  "activationEvents": [
+    "onLanguage:rust"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "oxidoscope.openPreviewToSide",
+        "title": "Open Visual Preview to the Side",
+        "category": "Oxidoscope",
+        "icon": "$(type-hierarchy)"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "oxidoscope.openPreviewToSide",
+          "when": "resourceLangId == rust",
+          "group": "navigation"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "oxidoscope.openPreviewToSide",
+          "when": "editorLangId == rust"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "copy-ui": "node scripts/copy-ui.mjs",
+    "build": "pnpm copy-ui && esbuild src/extension.ts --bundle --platform=node --format=cjs --external:vscode --outfile=dist/extension.js --sourcemap",
+    "check": "tsc --noEmit",
+    "package": "pnpm build && vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "~1.90.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.9.3"
+  }
+}

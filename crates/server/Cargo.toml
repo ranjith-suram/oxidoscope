@@ -1,0 +1,15 @@
+[package]
+name = "oxidoscope-server"
+description = "Minimal LSP sidecar serving oxidoscope/* graph requests to the IDE shells"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+# Adds oxidoscope-ir and oxidoscope-semantic in Phase 2.
+
+[lints]
+workspace = true

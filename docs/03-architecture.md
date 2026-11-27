@@ -66,7 +66,7 @@ flowchart LR
     JB["JetBrains plugin<br/>Kotlin"]
   end
   subgraph UI["Shared preview UI (one bundle)"]
-    APP["React app<br/>xyflow + ELK.js"]
+    APP["Svelte app<br/>Svelte Flow + ELK.js"]
     WASM["oxidoscope-syntax (WASM)<br/>tier S analysis"]
   end
   SRV["oxidoscope-server (native sidecar)<br/>tier P: ra_ap_* crates"]
@@ -181,8 +181,8 @@ Using LSP means we write none of that ourselves.
 | Concern | Choice | Alternatives |
 |---------|--------|--------------|
 | Language and build | TypeScript, **Vite** building one self-contained bundle (HTML, JS, CSS and the `.wasm` file) | – |
-| Framework | **React** (largest ecosystem; xyflow's main target) | Svelte with Svelte Flow (smaller bundle, same xyflow core) |
-| Graph rendering | **`@xyflow/react`**, with custom node components such as struct cards with field lists and flowchart shapes | Cytoscape.js for very large graphs |
+| Framework | **Svelte 5** (decided, D4): small bundles and simple reactivity, a good fit for a webview | React with React Flow (larger ecosystem, same xyflow core) |
+| Graph rendering | **`@xyflow/svelte`** (Svelte Flow), with custom node components such as struct cards with field lists and flowchart shapes | Cytoscape.js for very large graphs |
 | Layout | **ELK.js** in a Web Worker: layered layout for flowcharts and call graphs, compound nodes for nested modules | Graphviz WASM for DOT-quality static layout |
 | Export | Mermaid (generated from the IR), SVG and PNG (DOM to image), DOT | – |
 | Host abstraction | A `HostBridge` interface with three implementations: VS Code (`acquireVsCodeApi().postMessage`), JetBrains (an injected `JBCefJSQuery` function plus `executeJavaScript`), and a **mock host for browser development** | – |
@@ -234,7 +234,7 @@ oxidoscope/
 │   ├── server/                # oxidoscope-server
 │   ├── wasm/                  # oxidoscope-wasm
 │   └── cli/                   # oxidoscope (binary; `cargo install oxidoscope`)
-├── ui/                        # Vite + React app (pnpm workspace member)
+├── ui/                        # Vite + Svelte app (pnpm workspace member)
 ├── editors/vscode/            # pnpm workspace member
 ├── editors/jetbrains/         # Gradle project
 ├── fixtures/                  # sample crates and .rs files for snapshot tests

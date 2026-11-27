@@ -2,7 +2,7 @@
 
 An IDE extension for **VS Code** and **JetBrains IDEs** that opens a live visual preview of a Rust file beside the editor, the way Markdown previews work, and shows a relationship graph when you point at a module.
 
-> **Status:** research and design (2026-11-26). There is no code yet.
+> **Status:** skeleton and spike specs (2026-11-27). Analysis and views are placeholders until spikes S1–S3.
 
 ## Documents
 
@@ -12,6 +12,7 @@ An IDE extension for **VS Code** and **JetBrains IDEs** that opens a live visual
 | 2 | [Landscape research](docs/02-landscape.md) | What exists today, licenses, what to reuse and what to learn from |
 | 3 | [Architecture & tech stack](docs/03-architecture.md) | Architecture options compared, the recommended stack, risks |
 | 4 | [Roadmap & open decisions](docs/04-roadmap.md) | Spikes, phases, decisions that need an owner |
+| – | [Specs](specs/README.md) | Spike specs and plans: S1 WASM syntax core, S2 flowchart extraction, S3 one UI in both IDEs |
 
 ## Research summary
 
@@ -26,21 +27,57 @@ An IDE extension for **VS Code** and **JetBrains IDEs** that opens a live visual
   - One **Rust analysis core**, compiled two ways:
     - **WASM**, for instant per-file syntax views that run inside the preview.
     - A **native sidecar**, for project-wide semantics built on rust-analyzer's `ra_ap_*` crates.
-  - One **shared web UI**: TypeScript, React, xyflow and ELK.js.
+  - One **shared web UI**: TypeScript, Svelte, Svelte Flow (xyflow) and ELK.js.
   - Two **thin IDE shells**: a VS Code webview and a JetBrains JCEF browser.
-- **First milestone:** a VS Code preview of one file (file map and function flowchart). It uses syntax analysis only and needs no native binary.
+- **First milestone:** a preview of one file (file map and function flowchart) in **both VS Code and JetBrains**. It uses syntax analysis only and needs no native binary.
 
-## Proposed repository layout
+## Repository layout
 
 ```
 oxidoscope/
-├── crates/        # Rust: IR, syntax + semantic analyzers, sidecar server, wasm wrapper, CLI
-├── ui/            # Shared preview web app (one bundle, used by both IDEs)
+├── crates/
+│   ├── ir/          # oxidoscope-ir: graph IR shared by every backend and the UI
+│   ├── syntax/      # oxidoscope-syntax: tier S extractors (placeholder until S1/S2)
+│   ├── semantic/    # oxidoscope-semantic: tier P, Phase 2 (empty)
+│   ├── server/      # oxidoscope-server: LSP sidecar, Phase 2 (stub)
+│   ├── wasm/        # oxidoscope-wasm: wasm-bindgen wrapper used by the UI
+│   └── cli/         # oxidoscope: `oxidoscope dump --view <view> file.rs`
+├── xtask/           # `cargo xtask build-wasm | gen-types`
+├── ui/              # Shared preview app: Svelte 5 + Vite, one bundle for both IDEs
 ├── editors/
-│   ├── vscode/    # TypeScript extension
-│   └── jetbrains/ # Kotlin plugin
+│   ├── vscode/      # TypeScript extension: webview beside the editor
+│   └── jetbrains/   # Kotlin plugin: JCEF tool window
+├── fixtures/        # Sample .rs files for tests and spikes
+├── specs/           # Spike specs and plans (S1–S3)
 └── docs/
 ```
+
+## Development
+
+Prerequisites: Rust (stable) with the `wasm32-unknown-unknown` target, Node.js 22+ with pnpm, and JDK 21.
+
+```bash
+cargo test --workspace
+```
+
+```bash
+cargo run -p oxidoscope -- dump --view flowchart fixtures/flowchart/load_config.rs
+```
+
+```bash
+pnpm install && pnpm build
+```
+
+```bash
+pnpm dev:ui
+```
+
+`pnpm dev:ui` runs the preview in a plain browser against a mock host, with no IDE needed.
+
+- **VS Code:** open `editors/vscode` and run the extension host (F5) after `pnpm build`.
+- **JetBrains:** in `editors/jetbrains`, generate the Gradle wrapper once (`gradle wrapper --gradle-version 9.9.3`), then run `./gradlew runIde` after building the UI.
+
+> The UI, VS Code and JetBrains code in this skeleton has not been compiled yet. Spike S3 does the first real build of each.
 
 ## License
 

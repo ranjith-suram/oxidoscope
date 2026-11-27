@@ -1,0 +1,11 @@
+{
+  "name": "oxidoscope-monorepo",
+  "private": true,
+  "license": "MIT",
+  "packageManager": "pnpm@12.23.0",
+  "scripts": {
+    "build": "pnpm --filter @oxidoscope/ui build && pnpm --filter oxidoscope build",
+    "dev:ui": "pnpm --filter @oxidoscope/ui dev",
+    "check": "pnpm -r check"
+  }
+}

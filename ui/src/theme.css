@@ -1,0 +1,18 @@
+/* The UI's own tokens. Shells set them: VS Code via its --vscode-* variables (see
+   host/vscode.ts), JetBrains via the `theme` message. Defaults are for the mock host. */
+:root {
+  --ox-bg: #ffffff;
+  --ox-fg: #1f2328;
+  --ox-muted: #656d76;
+  --ox-accent: #b7410e; /* rust */
+  --ox-border: #d0d7de;
+  --ox-font: system-ui, sans-serif;
+  --ox-mono: ui-monospace, monospace;
+}
+
+body {
+  margin: 0;
+  background: var(--ox-bg);
+  color: var(--ox-fg);
+  font-family: var(--ox-font);
+}

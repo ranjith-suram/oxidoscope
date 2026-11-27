@@ -1,0 +1,20 @@
+<idea-plugin>
+    <id>dev.oxidoscope</id>
+    <name>Oxidoscope</name>
+    <vendor url="https://github.com/ranjith-suram/oxidoscope">Oxidoscope</vendor>
+    <description><![CDATA[
+        Live visual preview of Rust code: file maps, function flowcharts and module relationships.
+    ]]></description>
+
+    <depends>com.intellij.modules.platform</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <!-- Preview location is provisional: spike S5 decides between this tool window and a
+             TextEditorWithPreview split editor. -->
+        <toolWindow id="Oxidoscope"
+                    anchor="right"
+                    secondary="false"
+                    icon="AllIcons.Toolwindows.ToolWindowHierarchy"
+                    factoryClass="dev.oxidoscope.jetbrains.PreviewToolWindowFactory"/>
+    </extensions>
+</idea-plugin>

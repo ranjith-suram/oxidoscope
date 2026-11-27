@@ -1,0 +1,16 @@
+[package]
+name = "oxidoscope-semantic"
+description = "Tier P (project-wide) analysis on rust-analyzer's ra_ap_* crates"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+# Phase 2 adds oxidoscope-ir, ra_ap_ide, ra_ap_hir and ra_ap_load-cargo. This is the ONLY crate allowed to
+# depend on them, so their API churn stays contained here.
+
+[lints]
+workspace = true
