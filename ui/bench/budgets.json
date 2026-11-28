@@ -1,0 +1,10 @@
+{
+  "$comment": "Pass/fail limits for node-check.mjs --budgets. Sources: specs/S1-wasm-syntax-core/spec.md E1-E4. Measured values are 5-10x lower (S1 results), so CI noise should not trip them.",
+  "moduleGzipBytes": 2000000,
+  "initMs": 150,
+  "fileMapP95Ms": {
+    "default": 30,
+    "large-code": 150,
+    "large-tables": 150
+  }
+}

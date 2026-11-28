@@ -15,7 +15,7 @@ Status values: `Draft` → `Approved` → `In progress` → `Done` (or `Abandone
 | ID | Title | Status | Blocks |
 |----|-------|--------|--------|
 | [S1](S1-wasm-syntax-core/spec.md) | WASM syntax core | Done ([results](S1-wasm-syntax-core/results.md)) | D3 (parser choice), Phase 1 |
-| [S2](S2-flowchart-extraction/spec.md) | Flowchart extraction | Draft | V3 design, Phase 1 |
+| [S2](S2-flowchart-extraction/spec.md) | Flowchart extraction | In progress: built, awaiting human scoring ([results](S2-flowchart-extraction/results.md), [report](S2-flowchart-extraction/report.md)) | V3 design, Phase 1 |
 | [S3](S3-shared-ui-both-ides/spec.md) | One UI in both IDEs | Draft | Phase 1 for both shells (D1) |
 
 S1 picked `ra_ap_syntax`, so S2 builds directly on `oxidoscope-syntax`'s parser (`src/parse.rs`) and `LineIndex`.

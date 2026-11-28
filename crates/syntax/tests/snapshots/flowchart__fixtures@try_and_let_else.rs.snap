@@ -1,0 +1,47 @@
+---
+source: crates/syntax/tests/flowchart.rs
+expression: "chart_all(&text, &FlowchartOptions::default())"
+input_file: fixtures/flowchart/try_and_let_else.rs
+---
+## parse_header
+node fn:parse_header/entry Entry "parse_header"
+node fn:parse_header/let0 Branch "let Some((name, value)) = line.split_on…"
+node fn:parse_header/let0.else/ret0 Stmt "return Err(Error::MissingColon)"
+node fn:parse_header/stmt0 Stmt "let name = name.trim().parse::<Name>()?"
+node fn:parse_header/stmt1 Stmt "let value = decode(value.trim())?"
+node fn:parse_header/if0 Branch "if let Some(v) = known_override(&name)"
+node fn:parse_header/if0.then/ret0 Stmt "return Ok(Header { name, value: v })"
+node fn:parse_header/stmt2 Stmt "Ok(Header { name, value })"
+node fn:parse_header/exit Exit "return"
+node fn:parse_header/error ErrorExit "early return (?)"
+edge fn:parse_header/entry -> fn:parse_header/let0 ControlFlow
+edge fn:parse_header/let0 -> fn:parse_header/let0.else/ret0 ControlFlow "else"
+edge fn:parse_header/let0.else/ret0 -> fn:parse_header/exit ControlFlow
+edge fn:parse_header/let0 -> fn:parse_header/stmt0 ControlFlow "matches"
+edge fn:parse_header/stmt0 -> fn:parse_header/error ErrorFlow "?"
+edge fn:parse_header/stmt0 -> fn:parse_header/stmt1 ControlFlow
+edge fn:parse_header/stmt1 -> fn:parse_header/error ErrorFlow "?"
+edge fn:parse_header/stmt1 -> fn:parse_header/if0 ControlFlow
+edge fn:parse_header/if0 -> fn:parse_header/if0.then/ret0 ControlFlow "Some(v)"
+edge fn:parse_header/if0.then/ret0 -> fn:parse_header/exit ControlFlow
+edge fn:parse_header/if0 -> fn:parse_header/stmt2 ControlFlow "else"
+edge fn:parse_header/stmt2 -> fn:parse_header/exit ControlFlow
+
+## read_all
+node fn:read_all/entry Entry "read_all"
+node fn:read_all/stmt0 Stmt "let a = fs::read_to_string(paths[0])?"
+node fn:read_all/stmt1 Stmt "let b = fs::read_to_string(paths[1])?"
+node fn:read_all/stmt2 Stmt "let c = fs::read_to_string(paths[2])?"
+node fn:read_all/stmt3 Stmt "let joined = format!(\"{a}{b}{c}\")"
+node fn:read_all/stmt4 Stmt "Ok(joined)"
+node fn:read_all/exit Exit "return"
+node fn:read_all/error ErrorExit "early return (?)"
+edge fn:read_all/entry -> fn:read_all/stmt0 ControlFlow
+edge fn:read_all/stmt0 -> fn:read_all/error ErrorFlow "?"
+edge fn:read_all/stmt0 -> fn:read_all/stmt1 ControlFlow
+edge fn:read_all/stmt1 -> fn:read_all/error ErrorFlow "?"
+edge fn:read_all/stmt1 -> fn:read_all/stmt2 ControlFlow
+edge fn:read_all/stmt2 -> fn:read_all/error ErrorFlow "?"
+edge fn:read_all/stmt2 -> fn:read_all/stmt3 ControlFlow
+edge fn:read_all/stmt3 -> fn:read_all/stmt4 ControlFlow
+edge fn:read_all/stmt4 -> fn:read_all/exit ControlFlow

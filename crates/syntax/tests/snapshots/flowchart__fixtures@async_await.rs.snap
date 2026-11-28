@@ -1,0 +1,37 @@
+---
+source: crates/syntax/tests/flowchart.rs
+expression: "chart_all(&text, &FlowchartOptions::default())"
+input_file: fixtures/flowchart/async_await.rs
+---
+## handle
+node fn:handle/entry Entry "handle" [async]
+node fn:handle/stmt0 Await "let request = conn.read_request().await?" [await]
+node fn:handle/stmt1 Await "let db = pool.get().await?" [await]
+node fn:handle/stmt2 Await "let rows = db.query(&request.sql).await?" [await]
+node fn:handle/if0 Branch "if rows.is_empty()"
+node fn:handle/if0.then/stmt0 Await "conn.write_not_found().await?" [await]
+node fn:handle/if0.then/ret0 Stmt "return Ok(())"
+node fn:handle/stmt3 Stmt "let audit = tokio::spawn(async move { l…"
+node fn:handle/stmt4 Await "conn.write_rows(&rows).await?" [await]
+node fn:handle/stmt5 Await "audit.await.expect(\"audit task panicked…" [panic, await]
+node fn:handle/stmt6 Stmt "Ok(())"
+node fn:handle/exit Exit "return"
+node fn:handle/error ErrorExit "early return (?)"
+edge fn:handle/entry -> fn:handle/stmt0 ControlFlow
+edge fn:handle/stmt0 -> fn:handle/error ErrorFlow "?"
+edge fn:handle/stmt0 -> fn:handle/stmt1 ControlFlow
+edge fn:handle/stmt1 -> fn:handle/error ErrorFlow "?"
+edge fn:handle/stmt1 -> fn:handle/stmt2 ControlFlow
+edge fn:handle/stmt2 -> fn:handle/error ErrorFlow "?"
+edge fn:handle/stmt2 -> fn:handle/if0 ControlFlow
+edge fn:handle/if0 -> fn:handle/if0.then/stmt0 ControlFlow "yes"
+edge fn:handle/if0.then/stmt0 -> fn:handle/error ErrorFlow "?"
+edge fn:handle/if0.then/stmt0 -> fn:handle/if0.then/ret0 ControlFlow
+edge fn:handle/if0.then/ret0 -> fn:handle/exit ControlFlow
+edge fn:handle/if0 -> fn:handle/stmt3 ControlFlow "no"
+edge fn:handle/stmt3 -> fn:handle/stmt4 ControlFlow
+edge fn:handle/stmt4 -> fn:handle/error ErrorFlow "?"
+edge fn:handle/stmt4 -> fn:handle/stmt5 ControlFlow
+edge fn:handle/stmt5 -> fn:handle/error ErrorFlow "?"
+edge fn:handle/stmt5 -> fn:handle/stmt6 ControlFlow
+edge fn:handle/stmt6 -> fn:handle/exit ControlFlow

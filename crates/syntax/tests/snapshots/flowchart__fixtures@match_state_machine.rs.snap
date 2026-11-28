@@ -1,0 +1,74 @@
+---
+source: crates/syntax/tests/flowchart.rs
+expression: "chart_all(&text, &FlowchartOptions::default())"
+input_file: fixtures/flowchart/match_state_machine.rs
+---
+## step
+node fn:step/entry Entry "step"
+node fn:step/match0 Branch "match state"
+node fn:step/match0.arm0/stmt0 Stmt "State::Object"
+node fn:step/match0.arm1/stmt0 Stmt "State::Value"
+node fn:step/match0.arm2/stmt0 Stmt "log_object()"
+node fn:step/match0.arm2/stmt1 Stmt "State::Key"
+node fn:step/match0.arm3/ret0 Stmt "return None"
+node fn:step/match0.arm4/stmt0 Stmt "state"
+node fn:step/stmt0 Stmt "let next = (result)"
+node fn:step/stmt1 Stmt "Some(next)"
+node fn:step/exit Exit "return"
+edge fn:step/entry -> fn:step/match0 ControlFlow
+edge fn:step/match0 -> fn:step/match0.arm0/stmt0 ControlFlow "State::Start if input == b'{'"
+edge fn:step/match0 -> fn:step/match0.arm1/stmt0 ControlFlow "State::Start"
+edge fn:step/match0 -> fn:step/match0.arm2/stmt0 ControlFlow "State::Object"
+edge fn:step/match0.arm2/stmt0 -> fn:step/match0.arm2/stmt1 ControlFlow
+edge fn:step/match0 -> fn:step/match0.arm3/ret0 ControlFlow "State::Done"
+edge fn:step/match0.arm3/ret0 -> fn:step/exit ControlFlow
+edge fn:step/match0 -> fn:step/match0.arm4/stmt0 ControlFlow "_"
+edge fn:step/match0.arm0/stmt0 -> fn:step/stmt0 ControlFlow
+edge fn:step/match0.arm1/stmt0 -> fn:step/stmt0 ControlFlow
+edge fn:step/match0.arm2/stmt1 -> fn:step/stmt0 ControlFlow
+edge fn:step/match0.arm4/stmt0 -> fn:step/stmt0 ControlFlow
+edge fn:step/stmt0 -> fn:step/stmt1 ControlFlow
+edge fn:step/stmt1 -> fn:step/exit ControlFlow
+
+## token_name
+node fn:token_name/entry Entry "token_name"
+node fn:token_name/match0 Branch "match t"
+node fn:token_name/match0.arm0/stmt0 Stmt "\"punct\""
+node fn:token_name/match0.arm1/stmt0 Stmt "\"punct\""
+node fn:token_name/match0.arm2/stmt0 Stmt "\"punct\""
+node fn:token_name/match0.arm3/stmt0 Stmt "\"punct\""
+node fn:token_name/match0.arm4/stmt0 Stmt "\"punct\""
+node fn:token_name/match0.arm5/stmt0 Stmt "\"punct\""
+node fn:token_name/match0.arm6/stmt0 Stmt "\"literal\""
+node fn:token_name/match0.arm7/stmt0 Stmt "\"literal\""
+node fn:token_name/match0.arm8/stmt0 Stmt "\"literal\""
+node fn:token_name/match0.arm9/stmt0 Stmt "\"number\""
+node fn:token_name/match0.arm10/stmt0 Stmt "\"string\""
+node fn:token_name/match0.arm11/panic0 Stmt "unreachable!(\"eof is never named\")" [panic]
+node fn:token_name/exit Exit "return"
+node fn:token_name/panic Panic "panic"
+edge fn:token_name/entry -> fn:token_name/match0 ControlFlow
+edge fn:token_name/match0 -> fn:token_name/match0.arm0/stmt0 ControlFlow "Token::LBrace"
+edge fn:token_name/match0 -> fn:token_name/match0.arm1/stmt0 ControlFlow "Token::RBrace"
+edge fn:token_name/match0 -> fn:token_name/match0.arm2/stmt0 ControlFlow "Token::LBracket"
+edge fn:token_name/match0 -> fn:token_name/match0.arm3/stmt0 ControlFlow "Token::RBracket"
+edge fn:token_name/match0 -> fn:token_name/match0.arm4/stmt0 ControlFlow "Token::Colon"
+edge fn:token_name/match0 -> fn:token_name/match0.arm5/stmt0 ControlFlow "Token::Comma"
+edge fn:token_name/match0 -> fn:token_name/match0.arm6/stmt0 ControlFlow "Token::True"
+edge fn:token_name/match0 -> fn:token_name/match0.arm7/stmt0 ControlFlow "Token::False"
+edge fn:token_name/match0 -> fn:token_name/match0.arm8/stmt0 ControlFlow "Token::Null"
+edge fn:token_name/match0 -> fn:token_name/match0.arm9/stmt0 ControlFlow "Token::Number(_)"
+edge fn:token_name/match0 -> fn:token_name/match0.arm10/stmt0 ControlFlow "Token::String(_)"
+edge fn:token_name/match0 -> fn:token_name/match0.arm11/panic0 ControlFlow "Token::Eof"
+edge fn:token_name/match0.arm11/panic0 -> fn:token_name/panic ControlFlow
+edge fn:token_name/match0.arm0/stmt0 -> fn:token_name/exit ControlFlow
+edge fn:token_name/match0.arm1/stmt0 -> fn:token_name/exit ControlFlow
+edge fn:token_name/match0.arm2/stmt0 -> fn:token_name/exit ControlFlow
+edge fn:token_name/match0.arm3/stmt0 -> fn:token_name/exit ControlFlow
+edge fn:token_name/match0.arm4/stmt0 -> fn:token_name/exit ControlFlow
+edge fn:token_name/match0.arm5/stmt0 -> fn:token_name/exit ControlFlow
+edge fn:token_name/match0.arm6/stmt0 -> fn:token_name/exit ControlFlow
+edge fn:token_name/match0.arm7/stmt0 -> fn:token_name/exit ControlFlow
+edge fn:token_name/match0.arm8/stmt0 -> fn:token_name/exit ControlFlow
+edge fn:token_name/match0.arm9/stmt0 -> fn:token_name/exit ControlFlow
+edge fn:token_name/match0.arm10/stmt0 -> fn:token_name/exit ControlFlow

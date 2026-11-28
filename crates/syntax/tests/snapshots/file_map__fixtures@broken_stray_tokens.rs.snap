@@ -57,6 +57,7 @@ input_file: fixtures/file_map/broken_stray_tokens.rs
   "groups": [
     {
       "id": "trait:Third",
+      "kind": "trait",
       "label": "Third"
     }
   ],

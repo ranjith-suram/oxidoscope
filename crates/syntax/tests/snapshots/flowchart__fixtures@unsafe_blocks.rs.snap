@@ -1,0 +1,28 @@
+---
+source: crates/syntax/tests/flowchart.rs
+expression: "chart_all(&text, &FlowchartOptions::default())"
+input_file: fixtures/flowchart/unsafe_blocks.rs
+---
+## copy_words
+group fn:copy_words/unsafe0 Some(UnsafeBlock) "unsafe"
+group fn:copy_words/loop0 Some(Loop) "for i in 0..n"
+group fn:copy_words/loop0.body/unsafe0 Some(UnsafeBlock) "unsafe" in fn:copy_words/loop0
+node fn:copy_words/entry Entry "copy_words"
+node fn:copy_words/stmt0 Stmt "let n = dst.len().min(src.len())"
+node fn:copy_words/unsafe0.body/stmt0 Stmt "ptr::copy_nonoverlapping(src.as_ptr(),…" in fn:copy_words/unsafe0
+node fn:copy_words/loop0 Loop "for i in 0..n"
+node fn:copy_words/loop0.body/unsafe0.body/stmt0 Stmt "let p = dst.as_mut_ptr().add(i)" in fn:copy_words/loop0.body/unsafe0
+node fn:copy_words/loop0.body/unsafe0.body/if0 Branch "if *p == 0" in fn:copy_words/loop0.body/unsafe0
+node fn:copy_words/loop0.body/unsafe0.body/if0.then/stmt0 Stmt "*p = u32::MAX" in fn:copy_words/loop0.body/unsafe0
+node fn:copy_words/stmt1 Stmt "n"
+node fn:copy_words/exit Exit "return"
+edge fn:copy_words/entry -> fn:copy_words/stmt0 ControlFlow
+edge fn:copy_words/stmt0 -> fn:copy_words/unsafe0.body/stmt0 ControlFlow
+edge fn:copy_words/unsafe0.body/stmt0 -> fn:copy_words/loop0 ControlFlow
+edge fn:copy_words/loop0 -> fn:copy_words/loop0.body/unsafe0.body/stmt0 ControlFlow
+edge fn:copy_words/loop0.body/unsafe0.body/stmt0 -> fn:copy_words/loop0.body/unsafe0.body/if0 ControlFlow
+edge fn:copy_words/loop0.body/unsafe0.body/if0 -> fn:copy_words/loop0.body/unsafe0.body/if0.then/stmt0 ControlFlow "yes"
+edge fn:copy_words/loop0.body/unsafe0.body/if0.then/stmt0 -> fn:copy_words/loop0 LoopBack
+edge fn:copy_words/loop0.body/unsafe0.body/if0 -> fn:copy_words/loop0 LoopBack "no"
+edge fn:copy_words/loop0 -> fn:copy_words/stmt1 ControlFlow "done"
+edge fn:copy_words/stmt1 -> fn:copy_words/exit ControlFlow

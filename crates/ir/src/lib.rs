@@ -70,7 +70,7 @@ pub struct Node {
     pub badges: Vec<Badge>,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum NodeKind {
     // Items
@@ -109,6 +109,10 @@ pub enum Badge {
     Const,
     Test,
     Derive(String),
+    /// Flowchart: the statement may panic (`unwrap`, `expect`, `assert!`, `panic!`, …).
+    Panic,
+    /// Flowchart: the statement awaits.
+    Await,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -121,7 +125,7 @@ pub struct Edge {
     pub label: Option<String>,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum EdgeKind {
     Contains,
@@ -141,6 +145,10 @@ pub enum EdgeKind {
 #[serde(rename_all = "camelCase")]
 pub struct Group {
     pub id: GroupId,
+    /// What the group stands for: `Module`, `Impl`, `Trait` (file map), `Loop`,
+    /// `UnsafeBlock` (flowchart).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub kind: Option<NodeKind>,
     pub label: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub parent: Option<GroupId>,

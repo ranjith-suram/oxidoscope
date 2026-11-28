@@ -1,0 +1,62 @@
+---
+source: crates/syntax/tests/flowchart.rs
+expression: "chart_all(&text, &FlowchartOptions::default())"
+input_file: fixtures/flowchart/labeled_loops.rs
+---
+## find_pair
+group fn:find_pair/loop0 Some(Loop) "'outer: for (i, row) in rows.iter().enu…"
+group fn:find_pair/loop0.body/loop0 Some(Loop) "for (j, &value) in row.iter().enumerate…" in fn:find_pair/loop0
+node fn:find_pair/entry Entry "find_pair"
+node fn:find_pair/stmt0 Stmt "let mut found = None"
+node fn:find_pair/loop0 Loop "'outer: for (i, row) in rows.iter().enu…"
+node fn:find_pair/loop0.body/loop0 Loop "for (j, &value) in row.iter().enumerate…" in fn:find_pair/loop0
+node fn:find_pair/loop0.body/loop0.body/if0 Branch "if value < 0" in fn:find_pair/loop0.body/loop0
+node fn:find_pair/loop0.body/loop0.body/if1 Branch "if value == target" in fn:find_pair/loop0.body/loop0
+node fn:find_pair/loop0.body/loop0.body/if1.then/stmt0 Stmt "found = Some((i, j))" in fn:find_pair/loop0.body/loop0
+node fn:find_pair/stmt1 Stmt "found"
+node fn:find_pair/exit Exit "return"
+edge fn:find_pair/entry -> fn:find_pair/stmt0 ControlFlow
+edge fn:find_pair/stmt0 -> fn:find_pair/loop0 ControlFlow
+edge fn:find_pair/loop0 -> fn:find_pair/loop0.body/loop0 ControlFlow
+edge fn:find_pair/loop0.body/loop0 -> fn:find_pair/loop0.body/loop0.body/if0 ControlFlow
+edge fn:find_pair/loop0.body/loop0.body/if0 -> fn:find_pair/loop0 LoopBack "yes, continue"
+edge fn:find_pair/loop0.body/loop0.body/if0 -> fn:find_pair/loop0.body/loop0.body/if1 ControlFlow "no"
+edge fn:find_pair/loop0.body/loop0.body/if1 -> fn:find_pair/loop0.body/loop0.body/if1.then/stmt0 ControlFlow "yes"
+edge fn:find_pair/loop0.body/loop0.body/if1 -> fn:find_pair/loop0.body/loop0 LoopBack "no"
+edge fn:find_pair/loop0.body/loop0 -> fn:find_pair/loop0 LoopBack "done"
+edge fn:find_pair/loop0.body/loop0.body/if1.then/stmt0 -> fn:find_pair/stmt1 ControlFlow "break"
+edge fn:find_pair/loop0 -> fn:find_pair/stmt1 ControlFlow "done"
+edge fn:find_pair/stmt1 -> fn:find_pair/exit ControlFlow
+
+## drain
+group fn:drain/loop0 Some(Loop) "while let Some(item) = queue.pop()"
+group fn:drain/loop1 Some(Loop) "loop"
+node fn:drain/entry Entry "drain"
+node fn:drain/stmt0 Stmt "let mut n = 0"
+node fn:drain/loop0 Loop "while let Some(item) = queue.pop()"
+node fn:drain/loop0.body/if0 Branch "if item.is_marker()" in fn:drain/loop0
+node fn:drain/loop0.body/stmt0 Stmt "n += 1" in fn:drain/loop0
+node fn:drain/loop1 Loop "loop"
+node fn:drain/loop1.body/match0 Branch "match queue.try_next()" in fn:drain/loop1
+node fn:drain/loop1.body/match0.arm0/stmt0 Stmt "n += 1" in fn:drain/loop1
+node fn:drain/loop1.body/match0.arm1/brk0 Stmt "break 0" in fn:drain/loop1
+node fn:drain/loop1.body/match0.arm2/brk0 Stmt "break e.code()" in fn:drain/loop1
+node fn:drain/stmt1 Stmt "let extra = (result)"
+node fn:drain/stmt2 Stmt "n + extra"
+node fn:drain/exit Exit "return"
+edge fn:drain/entry -> fn:drain/stmt0 ControlFlow
+edge fn:drain/stmt0 -> fn:drain/loop0 ControlFlow
+edge fn:drain/loop0 -> fn:drain/loop0.body/if0 ControlFlow
+edge fn:drain/loop0.body/if0 -> fn:drain/loop0.body/stmt0 ControlFlow "no"
+edge fn:drain/loop0.body/stmt0 -> fn:drain/loop0 LoopBack
+edge fn:drain/loop0.body/if0 -> fn:drain/loop1 ControlFlow "yes, break"
+edge fn:drain/loop0 -> fn:drain/loop1 ControlFlow "else"
+edge fn:drain/loop1 -> fn:drain/loop1.body/match0 ControlFlow
+edge fn:drain/loop1.body/match0 -> fn:drain/loop1.body/match0.arm0/stmt0 ControlFlow "Ok(Some(_))"
+edge fn:drain/loop1.body/match0 -> fn:drain/loop1.body/match0.arm1/brk0 ControlFlow "Ok(None)"
+edge fn:drain/loop1.body/match0 -> fn:drain/loop1.body/match0.arm2/brk0 ControlFlow "Err(e)"
+edge fn:drain/loop1.body/match0.arm0/stmt0 -> fn:drain/loop1 LoopBack
+edge fn:drain/loop1.body/match0.arm1/brk0 -> fn:drain/stmt1 ControlFlow "break"
+edge fn:drain/loop1.body/match0.arm2/brk0 -> fn:drain/stmt1 ControlFlow "break"
+edge fn:drain/stmt1 -> fn:drain/stmt2 ControlFlow
+edge fn:drain/stmt2 -> fn:drain/exit ControlFlow

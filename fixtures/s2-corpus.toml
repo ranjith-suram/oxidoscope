@@ -1,0 +1,153 @@
+# S2 flowchart corpus (specs/S2-flowchart-extraction). `cargo xtask fetch-corpus` downloads
+# these crate versions into target/corpus/crates/ (never committed); `cargo xtask s2-report`
+# charts each function into specs/S2-flowchart-extraction/report.md.
+# `function` is a name as `oxidoscope dump --list-fns <file>` prints it.
+# Picked by scanning each crate's functions for the category's features; all MIT/Apache-2.0.
+# Restricted TOML: [[function]] tables with string values only.
+
+# --- Linear with `?` early exits ---------------------------------------------------------
+[[function]]
+category = "linear-try"
+crate = "grep-searcher"
+version = "0.1.18"
+path = "src/searcher/mod.rs"
+function = "Searcher::search_reader_impl"
+
+[[function]]
+category = "linear-try"
+crate = "grep-searcher"
+version = "0.1.18"
+path = "src/searcher/glue.rs"
+function = "MultiLine::run"
+
+[[function]]
+category = "linear-try"
+crate = "grep-searcher"
+version = "0.1.18"
+path = "src/searcher/core.rs"
+function = "Core::sink_matched"
+
+# --- Large `match` (state machines, parsers) -----------------------------------------------
+[[function]]
+category = "large-match"
+crate = "serde_json"
+version = "1.0.154"
+path = "src/read.rs"
+function = "parse_escape"
+
+[[function]]
+category = "large-match"
+crate = "serde_json"
+version = "1.0.154"
+path = "src/de.rs"
+function = "Deserializer::ignore_value"
+
+[[function]]
+category = "large-match"
+crate = "globset"
+version = "0.4.22"
+path = "src/glob.rs"
+function = "Parser::parse"
+
+[[function]]
+category = "large-match"
+crate = "tokio"
+version = "1.54.1"
+path = "src/runtime/driver/op.rs"
+function = "Op::poll"
+
+# --- Nested loops with `break`/`continue` and labels ---------------------------------------
+[[function]]
+category = "loops"
+crate = "tokio"
+version = "1.54.1"
+path = "src/runtime/blocking/pool.rs"
+function = "LockedImpl::run_worker"
+
+[[function]]
+category = "loops"
+crate = "tokio"
+version = "1.54.1"
+path = "src/sync/batch_semaphore.rs"
+function = "Semaphore::add_permits_locked"
+
+[[function]]
+category = "loops"
+crate = "ignore"
+version = "0.4.35"
+path = "src/walk.rs"
+function = "Worker::get_work"
+
+# --- `async` with several `.await`s --------------------------------------------------------
+[[function]]
+category = "async"
+crate = "tokio"
+version = "1.54.1"
+path = "src/fs/read_uring.rs"
+function = "read_uring"
+
+[[function]]
+category = "async"
+crate = "tokio"
+version = "1.54.1"
+path = "src/sync/barrier.rs"
+function = "Barrier::wait_internal"
+
+[[function]]
+category = "async"
+crate = "tokio"
+version = "1.54.1"
+path = "src/fs/write.rs"
+function = "write_uring"
+
+# --- Iterator and closure heavy -------------------------------------------------------------
+[[function]]
+category = "iterators"
+crate = "ignore"
+version = "0.4.35"
+path = "src/dir.rs"
+function = "Ignore::matched_ignore"
+
+[[function]]
+category = "iterators"
+crate = "ignore"
+version = "0.4.35"
+path = "src/types.rs"
+function = "TypesBuilder::build"
+
+[[function]]
+category = "iterators"
+crate = "grep-cli"
+version = "0.1.13"
+path = "src/decompress.rs"
+function = "DecompressionMatcherBuilder::build"
+
+# --- Macro heavy ----------------------------------------------------------------------------
+[[function]]
+category = "macros"
+crate = "serde_derive"
+version = "1.0.229"
+path = "src/de/struct_.rs"
+function = "deserialize"
+
+[[function]]
+category = "macros"
+crate = "serde_derive"
+version = "1.0.229"
+path = "src/de/identifier.rs"
+function = "deserialize_identifier"
+
+# --- `unsafe` blocks ------------------------------------------------------------------------
+[[function]]
+category = "unsafe"
+crate = "tokio"
+version = "1.54.1"
+path = "src/sync/mpsc/list.rs"
+function = "Tx::find_block"
+
+[[function]]
+category = "unsafe"
+crate = "tokio"
+version = "1.54.1"
+path = "src/sync/task/atomic_waker.rs"
+function = "AtomicWaker::do_register"

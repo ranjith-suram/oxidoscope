@@ -98,6 +98,7 @@ input_file: fixtures/file_map/broken_half_typed.rs
   "groups": [
     {
       "id": "impl:impl Before",
+      "kind": "impl",
       "label": "impl Before"
     }
   ],

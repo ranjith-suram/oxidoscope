@@ -81,14 +81,18 @@ impl Builder<'_> {
         match item {
             ast::Item::Module(module) => {
                 if let Some(list) = module.item_list() {
-                    let child_group = self.push_group(&id, label, group);
+                    let child_group = self.push_group(&id, NodeKind::Module, label, group);
                     for child in list.items() {
                         self.item(&child, Some(&child_group), &id.0);
                     }
                 }
             }
-            ast::Item::Impl(imp) => self.assoc_items(&id, label, group, imp.assoc_item_list()),
-            ast::Item::Trait(tr) => self.assoc_items(&id, label, group, tr.assoc_item_list()),
+            ast::Item::Impl(imp) => {
+                self.assoc_items(&id, NodeKind::Impl, label, group, imp.assoc_item_list())
+            }
+            ast::Item::Trait(tr) => {
+                self.assoc_items(&id, NodeKind::Trait, label, group, tr.assoc_item_list())
+            }
             _ => {}
         }
     }
@@ -96,12 +100,13 @@ impl Builder<'_> {
     fn assoc_items(
         &mut self,
         parent: &NodeId,
+        kind: NodeKind,
         label: String,
         group: Option<&GroupId>,
         list: Option<ast::AssocItemList>,
     ) {
         let Some(list) = list else { return };
-        let child_group = self.push_group(parent, label, group);
+        let child_group = self.push_group(parent, kind, label, group);
         for assoc in list.assoc_items() {
             let (kind, label) = match &assoc {
                 ast::AssocItem::Fn(it) => (NodeKind::Fn, name(it)),
@@ -144,10 +149,17 @@ impl Builder<'_> {
         id
     }
 
-    fn push_group(&mut self, owner: &NodeId, label: String, parent: Option<&GroupId>) -> GroupId {
+    fn push_group(
+        &mut self,
+        owner: &NodeId,
+        kind: NodeKind,
+        label: String,
+        parent: Option<&GroupId>,
+    ) -> GroupId {
         let id = GroupId(owner.0.clone());
         self.graph.groups.push(Group {
             id: id.clone(),
+            kind: Some(kind),
             label,
             parent: parent.cloned(),
         });

@@ -1,0 +1,30 @@
+---
+source: crates/syntax/tests/flowchart.rs
+expression: "chart_all(&text, &FlowchartOptions::default())"
+input_file: fixtures/flowchart/load_config.rs
+---
+## load_config
+group fn:load_config/loop0 Some(Loop) "for plugin in &cfg.plugins"
+node fn:load_config/entry Entry "load_config"
+node fn:load_config/stmt0 Stmt "let text = fs::read_to_string(path)?"
+node fn:load_config/stmt1 Stmt "let cfg = toml::from_str(&text)?"
+node fn:load_config/if0 Branch "if cfg.workers == 0"
+node fn:load_config/if0.then/ret0 Stmt "return Err(Error::InvalidWorkers)"
+node fn:load_config/loop0 Loop "for plugin in &cfg.plugins"
+node fn:load_config/loop0.body/stmt0 Stmt "plugin.validate()?" in fn:load_config/loop0
+node fn:load_config/stmt2 Stmt "Ok(cfg)"
+node fn:load_config/exit Exit "return"
+node fn:load_config/error ErrorExit "early return (?)"
+edge fn:load_config/entry -> fn:load_config/stmt0 ControlFlow
+edge fn:load_config/stmt0 -> fn:load_config/error ErrorFlow "?"
+edge fn:load_config/stmt0 -> fn:load_config/stmt1 ControlFlow
+edge fn:load_config/stmt1 -> fn:load_config/error ErrorFlow "?"
+edge fn:load_config/stmt1 -> fn:load_config/if0 ControlFlow
+edge fn:load_config/if0 -> fn:load_config/if0.then/ret0 ControlFlow "yes"
+edge fn:load_config/if0.then/ret0 -> fn:load_config/exit ControlFlow
+edge fn:load_config/if0 -> fn:load_config/loop0 ControlFlow "no"
+edge fn:load_config/loop0 -> fn:load_config/loop0.body/stmt0 ControlFlow
+edge fn:load_config/loop0.body/stmt0 -> fn:load_config/error ErrorFlow "?"
+edge fn:load_config/loop0.body/stmt0 -> fn:load_config/loop0 LoopBack
+edge fn:load_config/loop0 -> fn:load_config/stmt2 ControlFlow "done"
+edge fn:load_config/stmt2 -> fn:load_config/exit ControlFlow

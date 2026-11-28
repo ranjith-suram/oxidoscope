@@ -562,35 +562,43 @@ input_file: fixtures/file_map/items.rs
   "groups": [
     {
       "id": "trait:Area",
+      "kind": "trait",
       "label": "Area"
     },
     {
       "id": "impl:impl Area for Shape",
+      "kind": "impl",
       "label": "impl Area for Shape"
     },
     {
       "id": "impl:impl Shape",
+      "kind": "impl",
       "label": "impl Shape"
     },
     {
       "id": "impl:impl fmt::Display for Point",
+      "kind": "impl",
       "label": "impl fmt::Display for Point"
     },
     {
       "id": "impl:impl From<Vec<T>> for Wrapper<T>",
+      "kind": "impl",
       "label": "impl From<Vec<T>> for Wrapper<T>"
     },
     {
       "id": "module:geometry",
+      "kind": "module",
       "label": "geometry"
     },
     {
       "id": "module:geometry/module:inner",
+      "kind": "module",
       "label": "inner",
       "parent": "module:geometry"
     },
     {
       "id": "module:tests",
+      "kind": "module",
       "label": "tests"
     }
   ],

@@ -13,9 +13,34 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
-          targets: wasm32-unknown-unknown
       - uses: Swatinem/rust-cache@v2
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets -- -D warnings
+      # The corpus lets `corpus_never_panics` chart every function in real crates.
+      - run: cargo xtask fetch-corpus
       - run: cargo test --workspace
-      - run: cargo build -p oxidoscope-wasm --target wasm32-unknown-unknown --profile release-wasm
+
+  # The shipped WASM module: built exactly like a release, then checked in Node against the
+  # native CLI (identical output for file maps and every flowchart, which also catches panics
+  # that only happen on wasm32) and against the S1 size and speed budgets.
+  wasm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      # Must match the exact `wasm-bindgen` pin in Cargo.toml.
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-bindgen@0.2.130
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # wasm-opt is not installed here: build-wasm skips it, which makes the module slightly
+      # larger and slower than a release build, so passing the budgets is conservative.
+      - run: cargo xtask build-wasm
+      - run: cargo xtask fetch-corpus
+      - run: cargo build --release -p oxidoscope
+      - run: node ui/bench/node-check.mjs target/release/oxidoscope target/corpus --budgets ui/bench/budgets.json

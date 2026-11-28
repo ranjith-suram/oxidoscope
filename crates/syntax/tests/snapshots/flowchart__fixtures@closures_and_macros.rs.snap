@@ -1,0 +1,28 @@
+---
+source: crates/syntax/tests/flowchart.rs
+expression: "chart_all(&text, &FlowchartOptions::default())"
+input_file: fixtures/flowchart/closures_and_macros.rs
+---
+## summarize
+node fn:summarize/entry Entry "summarize"
+node fn:summarize/stmt0 Stmt "assert!(limit > 0, \"limit must be posit…" [panic]
+node fn:summarize/stmt1 Stmt "let names = items.iter() → filter → map…"
+node fn:summarize/stmt2 Stmt "println!(\"{} names\", names.len())"
+node fn:summarize/stmt3 Stmt "let first = names.first().cloned().unwr…" [panic]
+node fn:summarize/if0 Branch "if names.len() > limit"
+node fn:summarize/if0.then/panic0 Stmt "panic!(\"too many names: {}\", names.len(…" [panic]
+node fn:summarize/stmt4 Stmt "my_trace!(first, names)"
+node fn:summarize/stmt5 Stmt "Summary { first, names }"
+node fn:summarize/exit Exit "return"
+node fn:summarize/panic Panic "panic"
+edge fn:summarize/entry -> fn:summarize/stmt0 ControlFlow
+edge fn:summarize/stmt0 -> fn:summarize/stmt1 ControlFlow
+edge fn:summarize/stmt1 -> fn:summarize/stmt2 ControlFlow
+edge fn:summarize/stmt2 -> fn:summarize/stmt3 ControlFlow
+edge fn:summarize/stmt3 -> fn:summarize/if0 ControlFlow
+edge fn:summarize/if0 -> fn:summarize/if0.then/panic0 ControlFlow "yes"
+edge fn:summarize/if0.then/panic0 -> fn:summarize/panic ControlFlow
+edge fn:summarize/if0 -> fn:summarize/stmt4 ControlFlow "no"
+edge fn:summarize/stmt4 -> fn:summarize/stmt5 ControlFlow
+edge fn:summarize/stmt5 -> fn:summarize/exit ControlFlow
+note Info macro bodies are not analyzed, so control flow inside them is not shown: my_trace!

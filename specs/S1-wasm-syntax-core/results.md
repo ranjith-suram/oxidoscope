@@ -112,7 +112,7 @@ All broken files extract without panicking and report a syntax-error note. Items
 1. **Upstream:** propose `#[cfg(not(target_family = "wasm"))]` (or a fallback to synchronous drop when spawning fails) for the `ParseNodeDropper` thread in rust-analyzer. If accepted, `parse.rs` can go back to `SourceFile::parse`.
 2. **Phase 1 file map:** show local items inside function bodies, which also surfaces items "after" an unclosed brace under the function they were swallowed into.
 3. **Phase 1:** distinguish `pub(crate)` / `pub(super)` from `pub` in badges.
-4. **CI:** install `wasm-bindgen-cli` 0.2.130 (and ideally `wasm-opt`) so the WASM job produces the shipped artifact, and add the Node R5 check.
+4. ✅ **CI** (done in S2): the `wasm` job installs `wasm-bindgen-cli` 0.2.130, builds the module and runs the Node check against the native CLI with the limits in `ui/bench/budgets.json`. `wasm-opt` is still not installed in CI.
 5. **Upgrade procedure for `ra_ap_*`:** bump `ra_ap_syntax`, `ra_ap_parser` and `rowan` together (check `ra_ap_syntax`'s own `Cargo.toml` for the latter two), raise `rust-version` if theirs moved, run `cargo test` and `cargo insta review`, then re-run `cargo xtask build-wasm` and `bench-browser`.
 
 ## How to reproduce

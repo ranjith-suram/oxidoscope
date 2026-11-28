@@ -13,10 +13,12 @@ usage: cargo xtask <command>
 commands:
   build-wasm     build oxidoscope-wasm for wasm32, run wasm-bindgen (and wasm-opt if installed)
                  into ui/src/wasm/pkg, and print module sizes
-  fetch-corpus   download the S1 benchmark corpus (fixtures/s1-corpus.toml) into target/corpus
+  fetch-corpus   download the S1 and S2 corpora (fixtures/s1-corpus.toml, s2-corpus.toml)
+                 into target/corpus
   bench-syntax   native parse+extract timings over target/corpus (release build)
   bench-browser  run ui/bench.html in headless Chrome (CHROME=... to choose a binary)
   bench-vscode   run ui/bench.html in a VS Code webview (VSCODE=... to choose a binary)
+  s2-report      chart the S2 corpus into specs/S2-flowchart-extraction/report.md
   gen-types      generate TypeScript and Kotlin IR types (not implemented yet)";
 
 fn main() -> ExitCode {
@@ -26,6 +28,7 @@ fn main() -> ExitCode {
         Some("bench-syntax") => bench_syntax(),
         Some("bench-browser") => bench_browser::run(&repo_root()),
         Some("bench-vscode") => bench_browser::run_vscode(&repo_root()),
+        Some("s2-report") => s2_report(),
         Some("gen-types") => {
             Err("gen-types: not implemented yet (typeshare, see docs/03-architecture.md)".into())
         }
@@ -154,10 +157,62 @@ struct CorpusFile {
     path: String,
 }
 
+/// One `[[function]]` of `fixtures/s2-corpus.toml`.
+struct CorpusFunction {
+    category: String,
+    krate: String,
+    version: String,
+    path: String,
+    function: String,
+}
+
+type Table = Vec<(String, String)>;
+
+fn get(table: &Table, key: &str, manifest: &str) -> Result<String, String> {
+    table
+        .iter()
+        .find(|(k, _)| k == key)
+        .map(|(_, v)| v.clone())
+        .ok_or_else(|| format!("{manifest}: table missing `{key}`"))
+}
+
+fn s1_files(root: &Path) -> Result<Vec<CorpusFile>, String> {
+    let text =
+        fs::read_to_string(root.join("fixtures/s1-corpus.toml")).map_err(|e| e.to_string())?;
+    parse_tables(&text, "file", "s1-corpus.toml")?
+        .iter()
+        .map(|t| {
+            Ok(CorpusFile {
+                name: get(t, "name", "s1-corpus.toml")?,
+                krate: get(t, "crate", "s1-corpus.toml")?,
+                version: get(t, "version", "s1-corpus.toml")?,
+                path: get(t, "path", "s1-corpus.toml")?,
+            })
+        })
+        .collect()
+}
+
+fn s2_functions(root: &Path) -> Result<Vec<CorpusFunction>, String> {
+    let text =
+        fs::read_to_string(root.join("fixtures/s2-corpus.toml")).map_err(|e| e.to_string())?;
+    parse_tables(&text, "function", "s2-corpus.toml")?
+        .iter()
+        .map(|t| {
+            Ok(CorpusFunction {
+                category: get(t, "category", "s2-corpus.toml")?,
+                krate: get(t, "crate", "s2-corpus.toml")?,
+                version: get(t, "version", "s2-corpus.toml")?,
+                path: get(t, "path", "s2-corpus.toml")?,
+                function: get(t, "function", "s2-corpus.toml")?,
+            })
+        })
+        .collect()
+}
+
 fn fetch_corpus() -> Result<(), String> {
     let root = repo_root();
-    let manifest = root.join("fixtures/s1-corpus.toml");
-    let files = parse_corpus(&fs::read_to_string(&manifest).map_err(|e| format!("{e}"))?)?;
+    let files = s1_files(&root)?;
+    let functions = s2_functions(&root)?;
     let corpus = root.join("target/corpus");
     let crates = corpus.join("crates");
     fs::create_dir_all(&crates).map_err(|e| e.to_string())?;
@@ -165,6 +220,11 @@ fn fetch_corpus() -> Result<(), String> {
     let wanted: BTreeSet<_> = files
         .iter()
         .map(|f| (f.krate.clone(), f.version.clone()))
+        .chain(
+            functions
+                .iter()
+                .map(|f| (f.krate.clone(), f.version.clone())),
+        )
         .collect();
     for (krate, version) in wanted {
         let dir = crates.join(format!("{krate}-{version}"));
@@ -215,45 +275,29 @@ fn describe(path: &Path) -> Result<String, String> {
     ))
 }
 
-/// Restricted TOML: `[[file]]` tables of `key = "value"` lines; `#` comments.
-fn parse_corpus(text: &str) -> Result<Vec<CorpusFile>, String> {
-    let mut tables: Vec<Vec<(String, String)>> = Vec::new();
+/// Restricted TOML: `[[<header>]]` tables of `key = "value"` lines; `#` comments.
+fn parse_tables(text: &str, header: &str, manifest: &str) -> Result<Vec<Table>, String> {
+    let open = format!("[[{header}]]");
+    let mut tables: Vec<Table> = Vec::new();
     for (number, line) in text.lines().enumerate() {
         let line = line.trim();
         if line.is_empty() || line.starts_with('#') {
             continue;
         }
-        if line == "[[file]]" {
+        if line == open {
             tables.push(Vec::new());
             continue;
         }
         let (key, value) = line
             .split_once('=')
-            .ok_or_else(|| format!("s1-corpus.toml:{}: expected key = \"value\"", number + 1))?;
+            .ok_or_else(|| format!("{manifest}:{}: expected key = \"value\"", number + 1))?;
         let value = value.trim().trim_matches('"').to_owned();
         tables
             .last_mut()
-            .ok_or_else(|| format!("s1-corpus.toml:{}: key outside [[file]]", number + 1))?
+            .ok_or_else(|| format!("{manifest}:{}: key outside {open}", number + 1))?
             .push((key.trim().to_owned(), value));
     }
-    tables
-        .into_iter()
-        .map(|table| {
-            let get = |key: &str| {
-                table
-                    .iter()
-                    .find(|(k, _)| k == key)
-                    .map(|(_, v)| v.clone())
-                    .ok_or_else(|| format!("s1-corpus.toml: [[file]] missing `{key}`"))
-            };
-            Ok(CorpusFile {
-                name: get("name")?,
-                krate: get("crate")?,
-                version: get("version")?,
-                path: get("path")?,
-            })
-        })
-        .collect()
+    Ok(tables)
 }
 
 /// Deterministic broken versions of a valid file (R4 in the S1 spec).
@@ -313,4 +357,47 @@ fn bench_syntax() -> Result<(), String> {
             "--",
         ])
         .args(&files))
+}
+
+// ---------------------------------------------------------------------------------------------
+// s2-report
+
+/// Charts every S2 corpus function. The work happens in a release-mode example of the CLI
+/// crate (so the E3 timings are of optimized code); this side resolves the manifest.
+fn s2_report() -> Result<(), String> {
+    let root = repo_root();
+    let functions = s2_functions(&root)?;
+    let crates = root.join("target/corpus/crates");
+    let mut entries = Vec::new();
+    for f in &functions {
+        let dir = crates.join(format!("{}-{}", f.krate, f.version));
+        if !dir.exists() {
+            return Err(format!(
+                "{} missing\nhint: cargo xtask fetch-corpus",
+                dir.display()
+            ));
+        }
+        entries.push(format!(
+            "{}\t{}\t{}\t{}\t{}",
+            f.category, f.krate, f.version, f.path, f.function
+        ));
+    }
+    let out = root.join("specs/S2-flowchart-extraction/report.md");
+    run(Command::new(env!("CARGO"))
+        .current_dir(&root)
+        .args([
+            "run",
+            "--quiet",
+            "--release",
+            "-p",
+            "oxidoscope",
+            "--example",
+            "s2_report",
+            "--",
+        ])
+        .arg(&crates)
+        .arg(&out)
+        .args(&entries))?;
+    println!("wrote {}", out.display());
+    Ok(())
 }

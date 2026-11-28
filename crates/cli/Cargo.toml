@@ -11,6 +11,7 @@ publish.workspace = true
 [dependencies]
 oxidoscope-ir.workspace = true
 oxidoscope-syntax.workspace = true
+serde.workspace = true
 serde_json.workspace = true
 
 [lints]
