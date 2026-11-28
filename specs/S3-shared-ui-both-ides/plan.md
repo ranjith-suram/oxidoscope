@@ -26,7 +26,7 @@ Get the untested skeleton building first, then grow it in thin vertical slices t
 
 ### Day 3: JetBrains asset serving, caret/reveal, theme
 
-- [ ] **3.1** JCEF asset serving: implement the resource-handler approach (serve `/ui/*` from the plugin jar under a fixed origin such as `http://oxidoscope.localhost/`). Keep the inline approach behind a flag for comparison. Try the worker and a `.wasm` file (S1's artifact, or any small module) under each; record which work.
+- [ ] **3.1** JCEF asset serving: implement the resource-handler approach (serve `/ui/*` from the plugin jar under a fixed origin such as `http://oxidoscope.localhost/`). Keep the inline approach behind a flag for comparison. Try the worker and S1's `.wasm` module under each; record which work. Then run the S1 benchmark page (`ui/bench.html`) in JCEF and add the numbers to S1's results (S1 E2/E3 for JCEF).
 - [ ] **3.2** UTF-16 positions in Kotlin: convert from document offsets (`document.getLineStartOffset`, then count UTF-16 units, which Kotlin `String` already uses) instead of logical columns. Unit test with tabs and emoji.
 - [ ] **3.3** Caret → `highlight`; node click → `reveal` with the node's range, in both shells.
 - [ ] **3.4** Theme, JetBrains: on look-and-feel and editor-scheme changes (`LafManagerListener`, `EditorColorsManager` topic), send a `theme` message with background, foreground, muted, accent, border, UI font and editor font. VS Code: confirm the `--vscode-*` mapping updates live.

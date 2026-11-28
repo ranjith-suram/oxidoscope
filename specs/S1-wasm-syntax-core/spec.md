@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft |
+| **Status** | Done ([results](results.md)); JCEF confirmation folded into S3 |
 | **Date** | 2026-11-27 |
 | **Time box** | 3 days |
 | **Feeds** | D3 (tier S parser), risk R2, Phase 1 |

@@ -1,0 +1,11 @@
+{
+  "name": "oxidoscope-s1-bench",
+  "displayName": "Oxidoscope S1 bench (development only)",
+  "private": true,
+  "version": "0.0.0",
+  "publisher": "oxidoscope-dev",
+  "license": "MIT",
+  "engines": { "vscode": "^1.80.0" },
+  "activationEvents": ["onStartupFinished"],
+  "main": "./extension.js"
+}

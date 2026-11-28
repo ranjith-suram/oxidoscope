@@ -10,7 +10,16 @@ publish.workspace = true
 
 [dependencies]
 oxidoscope-ir.workspace = true
-# Spike S1 adds `ra_ap_syntax` here (or `tree-sitter-rust` if S1 rejects it).
+# Pinned exactly: ra_ap_* publish weekly with breaking changes (see specs/S1-wasm-syntax-core).
+ra_ap_syntax = "=0.0.364"
+# Used directly to build trees without `ra_ap_syntax::Parse`, whose Drop spawns a thread and
+# panics on wasm32 (see src/parse.rs). Versions must match what ra_ap_syntax itself uses.
+ra_ap_parser = "=0.0.364"
+rowan = "=0.18.0-alpha.2"
+
+[dev-dependencies]
+insta.workspace = true
+serde_json.workspace = true
 
 [lints]
 workspace = true

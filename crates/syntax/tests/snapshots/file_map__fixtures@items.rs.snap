@@ -1,0 +1,598 @@
+---
+source: crates/syntax/tests/file_map.rs
+expression: "serde_json::to_string_pretty(&graph).unwrap()"
+input_file: fixtures/file_map/items.rs
+---
+{
+  "schemaVersion": 1,
+  "view": "fileMap",
+  "nodes": [
+    {
+      "id": "const:LIMIT",
+      "kind": "const",
+      "label": "LIMIT",
+      "range": {
+        "start": {
+          "line": 3,
+          "character": 0
+        },
+        "end": {
+          "line": 3,
+          "character": 27
+        }
+      },
+      "badges": [
+        {
+          "kind": "pub"
+        }
+      ]
+    },
+    {
+      "id": "static:GREETING",
+      "kind": "static",
+      "label": "GREETING",
+      "range": {
+        "start": {
+          "line": 4,
+          "character": 0
+        },
+        "end": {
+          "line": 4,
+          "character": 35
+        }
+      }
+    },
+    {
+      "id": "struct:Point",
+      "kind": "struct",
+      "label": "Point",
+      "range": {
+        "start": {
+          "line": 6,
+          "character": 0
+        },
+        "end": {
+          "line": 10,
+          "character": 1
+        }
+      },
+      "badges": [
+        {
+          "kind": "pub"
+        },
+        {
+          "kind": "derive",
+          "value": "Debug"
+        },
+        {
+          "kind": "derive",
+          "value": "Clone"
+        },
+        {
+          "kind": "derive",
+          "value": "PartialEq"
+        }
+      ]
+    },
+    {
+      "id": "enum:Shape",
+      "kind": "enum",
+      "label": "Shape",
+      "range": {
+        "start": {
+          "line": 12,
+          "character": 0
+        },
+        "end": {
+          "line": 15,
+          "character": 1
+        }
+      },
+      "badges": [
+        {
+          "kind": "pub"
+        }
+      ]
+    },
+    {
+      "id": "union:Bits",
+      "kind": "union",
+      "label": "Bits",
+      "range": {
+        "start": {
+          "line": 17,
+          "character": 0
+        },
+        "end": {
+          "line": 20,
+          "character": 1
+        }
+      }
+    },
+    {
+      "id": "typealias:Result",
+      "kind": "typeAlias",
+      "label": "Result",
+      "range": {
+        "start": {
+          "line": 22,
+          "character": 0
+        },
+        "end": {
+          "line": 22,
+          "character": 51
+        }
+      },
+      "badges": [
+        {
+          "kind": "pub"
+        }
+      ]
+    },
+    {
+      "id": "trait:Area",
+      "kind": "trait",
+      "label": "Area",
+      "range": {
+        "start": {
+          "line": 24,
+          "character": 0
+        },
+        "end": {
+          "line": 27,
+          "character": 1
+        }
+      },
+      "badges": [
+        {
+          "kind": "pub"
+        }
+      ]
+    },
+    {
+      "id": "trait:Area/const:SIDES",
+      "kind": "const",
+      "label": "SIDES",
+      "range": {
+        "start": {
+          "line": 25,
+          "character": 4
+        },
+        "end": {
+          "line": 25,
+          "character": 21
+        }
+      },
+      "group": "trait:Area"
+    },
+    {
+      "id": "trait:Area/fn:area",
+      "kind": "fn",
+      "label": "area",
+      "range": {
+        "start": {
+          "line": 26,
+          "character": 4
+        },
+        "end": {
+          "line": 26,
+          "character": 26
+        }
+      },
+      "group": "trait:Area"
+    },
+    {
+      "id": "impl:impl Area for Shape",
+      "kind": "impl",
+      "label": "impl Area for Shape",
+      "range": {
+        "start": {
+          "line": 29,
+          "character": 0
+        },
+        "end": {
+          "line": 34,
+          "character": 1
+        }
+      }
+    },
+    {
+      "id": "impl:impl Area for Shape/const:SIDES",
+      "kind": "const",
+      "label": "SIDES",
+      "range": {
+        "start": {
+          "line": 30,
+          "character": 4
+        },
+        "end": {
+          "line": 30,
+          "character": 25
+        }
+      },
+      "group": "impl:impl Area for Shape"
+    },
+    {
+      "id": "impl:impl Area for Shape/fn:area",
+      "kind": "fn",
+      "label": "area",
+      "range": {
+        "start": {
+          "line": 31,
+          "character": 4
+        },
+        "end": {
+          "line": 33,
+          "character": 5
+        }
+      },
+      "group": "impl:impl Area for Shape"
+    },
+    {
+      "id": "impl:impl Shape",
+      "kind": "impl",
+      "label": "impl Shape",
+      "range": {
+        "start": {
+          "line": 36,
+          "character": 0
+        },
+        "end": {
+          "line": 42,
+          "character": 1
+        }
+      }
+    },
+    {
+      "id": "impl:impl Shape/fn:unit",
+      "kind": "fn",
+      "label": "unit",
+      "range": {
+        "start": {
+          "line": 37,
+          "character": 4
+        },
+        "end": {
+          "line": 39,
+          "character": 5
+        }
+      },
+      "group": "impl:impl Shape",
+      "badges": [
+        {
+          "kind": "pub"
+        },
+        {
+          "kind": "const"
+        }
+      ]
+    },
+    {
+      "id": "impl:impl Shape/fn:load",
+      "kind": "fn",
+      "label": "load",
+      "range": {
+        "start": {
+          "line": 40,
+          "character": 4
+        },
+        "end": {
+          "line": 40,
+          "character": 26
+        }
+      },
+      "group": "impl:impl Shape",
+      "badges": [
+        {
+          "kind": "pub"
+        },
+        {
+          "kind": "async"
+        }
+      ]
+    },
+    {
+      "id": "impl:impl Shape/fn:raw",
+      "kind": "fn",
+      "label": "raw",
+      "range": {
+        "start": {
+          "line": 41,
+          "character": 4
+        },
+        "end": {
+          "line": 41,
+          "character": 27
+        }
+      },
+      "group": "impl:impl Shape",
+      "badges": [
+        {
+          "kind": "unsafe"
+        }
+      ]
+    },
+    {
+      "id": "impl:impl fmt::Display for Point",
+      "kind": "impl",
+      "label": "impl fmt::Display for Point",
+      "range": {
+        "start": {
+          "line": 44,
+          "character": 0
+        },
+        "end": {
+          "line": 48,
+          "character": 1
+        }
+      }
+    },
+    {
+      "id": "impl:impl fmt::Display for Point/fn:fmt",
+      "kind": "fn",
+      "label": "fmt",
+      "range": {
+        "start": {
+          "line": 45,
+          "character": 4
+        },
+        "end": {
+          "line": 47,
+          "character": 5
+        }
+      },
+      "group": "impl:impl fmt::Display for Point"
+    },
+    {
+      "id": "impl:impl From<Vec<T>> for Wrapper<T>",
+      "kind": "impl",
+      "label": "impl From<Vec<T>> for Wrapper<T>",
+      "range": {
+        "start": {
+          "line": 50,
+          "character": 0
+        },
+        "end": {
+          "line": 54,
+          "character": 1
+        }
+      }
+    },
+    {
+      "id": "impl:impl From<Vec<T>> for Wrapper<T>/fn:from",
+      "kind": "fn",
+      "label": "from",
+      "range": {
+        "start": {
+          "line": 51,
+          "character": 4
+        },
+        "end": {
+          "line": 53,
+          "character": 5
+        }
+      },
+      "group": "impl:impl From<Vec<T>> for Wrapper<T>"
+    },
+    {
+      "id": "macro:square!",
+      "kind": "macro",
+      "label": "square!",
+      "range": {
+        "start": {
+          "line": 56,
+          "character": 0
+        },
+        "end": {
+          "line": 60,
+          "character": 1
+        }
+      }
+    },
+    {
+      "id": "macro:thread_local!",
+      "kind": "macro",
+      "label": "thread_local!",
+      "range": {
+        "start": {
+          "line": 62,
+          "character": 0
+        },
+        "end": {
+          "line": 64,
+          "character": 1
+        }
+      }
+    },
+    {
+      "id": "module:geometry",
+      "kind": "module",
+      "label": "geometry",
+      "range": {
+        "start": {
+          "line": 66,
+          "character": 0
+        },
+        "end": {
+          "line": 74,
+          "character": 1
+        }
+      },
+      "badges": [
+        {
+          "kind": "pub"
+        }
+      ]
+    },
+    {
+      "id": "module:geometry/fn:origin",
+      "kind": "fn",
+      "label": "origin",
+      "range": {
+        "start": {
+          "line": 67,
+          "character": 4
+        },
+        "end": {
+          "line": 69,
+          "character": 5
+        }
+      },
+      "group": "module:geometry",
+      "badges": [
+        {
+          "kind": "pub"
+        }
+      ]
+    },
+    {
+      "id": "module:geometry/module:inner",
+      "kind": "module",
+      "label": "inner",
+      "range": {
+        "start": {
+          "line": 71,
+          "character": 4
+        },
+        "end": {
+          "line": 73,
+          "character": 5
+        }
+      },
+      "group": "module:geometry"
+    },
+    {
+      "id": "module:geometry/module:inner/struct:Hidden",
+      "kind": "struct",
+      "label": "Hidden",
+      "range": {
+        "start": {
+          "line": 72,
+          "character": 8
+        },
+        "end": {
+          "line": 72,
+          "character": 33
+        }
+      },
+      "group": "module:geometry/module:inner",
+      "badges": [
+        {
+          "kind": "pub"
+        }
+      ]
+    },
+    {
+      "id": "module:external",
+      "kind": "module",
+      "label": "external",
+      "range": {
+        "start": {
+          "line": 76,
+          "character": 0
+        },
+        "end": {
+          "line": 76,
+          "character": 13
+        }
+      }
+    },
+    {
+      "id": "module:tests",
+      "kind": "module",
+      "label": "tests",
+      "range": {
+        "start": {
+          "line": 78,
+          "character": 0
+        },
+        "end": {
+          "line": 85,
+          "character": 1
+        }
+      }
+    },
+    {
+      "id": "module:tests/fn:it_works",
+      "kind": "fn",
+      "label": "it_works",
+      "range": {
+        "start": {
+          "line": 80,
+          "character": 4
+        },
+        "end": {
+          "line": 81,
+          "character": 20
+        }
+      },
+      "group": "module:tests",
+      "badges": [
+        {
+          "kind": "test"
+        }
+      ]
+    },
+    {
+      "id": "module:tests/fn:it_works_async",
+      "kind": "fn",
+      "label": "it_works_async",
+      "range": {
+        "start": {
+          "line": 83,
+          "character": 4
+        },
+        "end": {
+          "line": 84,
+          "character": 32
+        }
+      },
+      "group": "module:tests",
+      "badges": [
+        {
+          "kind": "async"
+        },
+        {
+          "kind": "test"
+        }
+      ]
+    }
+  ],
+  "edges": [],
+  "groups": [
+    {
+      "id": "trait:Area",
+      "label": "Area"
+    },
+    {
+      "id": "impl:impl Area for Shape",
+      "label": "impl Area for Shape"
+    },
+    {
+      "id": "impl:impl Shape",
+      "label": "impl Shape"
+    },
+    {
+      "id": "impl:impl fmt::Display for Point",
+      "label": "impl fmt::Display for Point"
+    },
+    {
+      "id": "impl:impl From<Vec<T>> for Wrapper<T>",
+      "label": "impl From<Vec<T>> for Wrapper<T>"
+    },
+    {
+      "id": "module:geometry",
+      "label": "geometry"
+    },
+    {
+      "id": "module:geometry/module:inner",
+      "label": "inner",
+      "parent": "module:geometry"
+    },
+    {
+      "id": "module:tests",
+      "label": "tests"
+    }
+  ],
+  "notes": []
+}

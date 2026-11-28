@@ -6,7 +6,7 @@ Small prototypes that remove the risks listed in [03-architecture.md](03-archite
 
 | Spike | Question | Exit criteria |
 |-------|----------|---------------|
-| **S1** WASM syntax core ([spec](../specs/S1-wasm-syntax-core/spec.md)) | Does `ra_ap_syntax` build for `wasm32-unknown-unknown`, and how big and fast is it? | Bundle under ~2 MB gzipped; parses a 2,000-line file in under 30 ms inside a webview. Otherwise switch to `web-tree-sitter` |
+| **S1** WASM syntax core ([spec](../specs/S1-wasm-syntax-core/spec.md), ✅ [results](../specs/S1-wasm-syntax-core/results.md)) | Does `ra_ap_syntax` build for `wasm32-unknown-unknown`, and how big and fast is it? | Bundle under ~2 MB gzipped; parses a 2,000-line file in under 30 ms inside a webview. Otherwise switch to `web-tree-sitter` |
 | **S2** Flowchart extraction ([spec](../specs/S2-flowchart-extraction/spec.md)) | Can V3 flowcharts stay readable for real code? | Prototype runs on about 20 functions from tokio, serde and ripgrep; at least 15 are judged readable at a glance; collapse rules written down |
 | **S3** One UI in both IDEs ([spec](../specs/S3-shared-ui-both-ides/spec.md)) | Does the same bundle run in a VS Code webview **and** JetBrains JCEF, with two-way messaging and theme sync? | A "hello graph" renders in both. Clicking a node moves the editor caret, and theme changes apply live |
 | **S4** Rich hovers | Can a hover show an SVG diagram? | Tested in VS Code (`MarkdownString` with a data-URI image or `supportHtml`) and in JetBrains (LSP hover or documentation popup). Results recorded, with the fallback chosen if needed |
@@ -53,7 +53,7 @@ Small prototypes that remove the risks listed in [03-architecture.md](03-archite
 |---|----------|---------|---------------------------|
 | D1 | Which IDE first? | VS Code first, or both from day one | ✅ **Decided: both from day one.** S3 proves the shared UI in both shells before feature work starts |
 | D2 | MVP views | File map + flowchart, file map + call graph, or module graph first | **File map + flowchart.** Most "what does this code do" value, and syntax-only |
-| D3 | Tier S parser | `ra_ap_syntax` or tree-sitter-rust | **`ra_ap_syntax`**, subject to S1 |
+| D3 | Tier S parser | `ra_ap_syntax` or tree-sitter-rust | ✅ **Decided: `ra_ap_syntax`** (S1: 138 KB gzipped, ~3 ms p95 on 2,000 lines in a webview, 3× faster than tree-sitter) |
 | D4 | UI framework | React or Svelte | ✅ **Decided: Svelte 5**, with Svelte Flow (`@xyflow/svelte`) |
 | D5 | License | `MIT OR Apache-2.0`, MIT, MPL-2.0, or other | ✅ **Decided: MIT** |
 | D6 | Minimum JetBrains version | 2025.2, 2025.3 or 2026.1 | **2025.3**: unified distribution, LSP API without a subscription |
@@ -62,5 +62,5 @@ Small prototypes that remove the risks listed in [03-architecture.md](03-archite
 
 ## Immediate next steps
 
-1. Settle the remaining decisions (D2, D3, D6, D8), or accept the recommendations.
-2. Run spikes **S1** (WASM parser), **S2** (flowchart readability) and **S3** (one UI in both IDEs) on top of the monorepo skeleton.
+1. Settle the remaining decisions (D2, D6, D8), or accept the recommendations.
+2. Run spikes **S2** (flowchart readability) and **S3** (one UI in both IDEs). S1 is done.

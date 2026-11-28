@@ -37,12 +37,12 @@ An IDE extension for **VS Code** and **JetBrains IDEs** that opens a live visual
 oxidoscope/
 ├── crates/
 │   ├── ir/          # oxidoscope-ir: graph IR shared by every backend and the UI
-│   ├── syntax/      # oxidoscope-syntax: tier S extractors (placeholder until S1/S2)
+│   ├── syntax/      # oxidoscope-syntax: tier S parser, line index, file map (flowchart in S2)
 │   ├── semantic/    # oxidoscope-semantic: tier P, Phase 2 (empty)
 │   ├── server/      # oxidoscope-server: LSP sidecar, Phase 2 (stub)
 │   ├── wasm/        # oxidoscope-wasm: wasm-bindgen wrapper used by the UI
 │   └── cli/         # oxidoscope: `oxidoscope dump --view <view> file.rs`
-├── xtask/           # `cargo xtask build-wasm | gen-types`
+├── xtask/           # `cargo xtask build-wasm | fetch-corpus | bench-syntax | bench-browser | bench-vscode`
 ├── ui/              # Shared preview app: Svelte 5 + Vite, one bundle for both IDEs
 ├── editors/
 │   ├── vscode/      # TypeScript extension: webview beside the editor

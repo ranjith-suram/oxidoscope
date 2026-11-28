@@ -21,3 +21,4 @@ editors/jetbrains/src/main/resources/ui/
 
 # Local tool config
 .mcp.json
+ui/src/wasm/pkg/

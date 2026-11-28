@@ -1,0 +1,110 @@
+---
+source: crates/syntax/tests/file_map.rs
+expression: "serde_json::to_string_pretty(&graph).unwrap()"
+input_file: fixtures/file_map/broken_half_typed.rs
+---
+{
+  "schemaVersion": 1,
+  "view": "fileMap",
+  "nodes": [
+    {
+      "id": "struct:Before",
+      "kind": "struct",
+      "label": "Before",
+      "range": {
+        "start": {
+          "line": 0,
+          "character": 0
+        },
+        "end": {
+          "line": 0,
+          "character": 18
+        }
+      },
+      "badges": [
+        {
+          "kind": "pub"
+        }
+      ]
+    },
+    {
+      "id": "fn:<missing>",
+      "kind": "fn",
+      "label": "<missing>",
+      "range": {
+        "start": {
+          "line": 2,
+          "character": 0
+        },
+        "end": {
+          "line": 2,
+          "character": 6
+        }
+      },
+      "badges": [
+        {
+          "kind": "pub"
+        }
+      ]
+    },
+    {
+      "id": "impl:impl Before",
+      "kind": "impl",
+      "label": "impl Before",
+      "range": {
+        "start": {
+          "line": 4,
+          "character": 0
+        },
+        "end": {
+          "line": 6,
+          "character": 1
+        }
+      }
+    },
+    {
+      "id": "impl:impl Before/fn:method",
+      "kind": "fn",
+      "label": "method",
+      "range": {
+        "start": {
+          "line": 5,
+          "character": 4
+        },
+        "end": {
+          "line": 5,
+          "character": 23
+        }
+      },
+      "group": "impl:impl Before"
+    },
+    {
+      "id": "enum:Trailing",
+      "kind": "enum",
+      "label": "Trailing",
+      "range": {
+        "start": {
+          "line": 8,
+          "character": 0
+        },
+        "end": {
+          "line": 9,
+          "character": 6
+        }
+      }
+    }
+  ],
+  "edges": [],
+  "groups": [
+    {
+      "id": "impl:impl Before",
+      "label": "impl Before"
+    }
+  ],
+  "notes": [
+    {
+      "severity": "warning",
+      "message": "4 syntax error(s); items around them are shown best-effort"
+    }
+  ]
+}

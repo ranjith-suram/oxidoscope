@@ -1,0 +1,69 @@
+---
+source: crates/syntax/tests/file_map.rs
+expression: "serde_json::to_string_pretty(&graph).unwrap()"
+input_file: fixtures/file_map/broken_stray_tokens.rs
+---
+{
+  "schemaVersion": 1,
+  "view": "fileMap",
+  "nodes": [
+    {
+      "id": "fn:first",
+      "kind": "fn",
+      "label": "first",
+      "range": {
+        "start": {
+          "line": 0,
+          "character": 0
+        },
+        "end": {
+          "line": 0,
+          "character": 13
+        }
+      }
+    },
+    {
+      "id": "const:SECOND",
+      "kind": "const",
+      "label": "SECOND",
+      "range": {
+        "start": {
+          "line": 4,
+          "character": 0
+        },
+        "end": {
+          "line": 4,
+          "character": 21
+        }
+      }
+    },
+    {
+      "id": "trait:Third",
+      "kind": "trait",
+      "label": "Third",
+      "range": {
+        "start": {
+          "line": 8,
+          "character": 0
+        },
+        "end": {
+          "line": 8,
+          "character": 14
+        }
+      }
+    }
+  ],
+  "edges": [],
+  "groups": [
+    {
+      "id": "trait:Third",
+      "label": "Third"
+    }
+  ],
+  "notes": [
+    {
+      "severity": "warning",
+      "message": "10 syntax error(s); items around them are shown best-effort"
+    }
+  ]
+}

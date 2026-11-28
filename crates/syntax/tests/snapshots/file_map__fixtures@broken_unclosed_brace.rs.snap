@@ -1,0 +1,54 @@
+---
+source: crates/syntax/tests/file_map.rs
+expression: "serde_json::to_string_pretty(&graph).unwrap()"
+input_file: fixtures/file_map/broken_unclosed_brace.rs
+---
+{
+  "schemaVersion": 1,
+  "view": "fileMap",
+  "nodes": [
+    {
+      "id": "struct:Before",
+      "kind": "struct",
+      "label": "Before",
+      "range": {
+        "start": {
+          "line": 0,
+          "character": 0
+        },
+        "end": {
+          "line": 0,
+          "character": 18
+        }
+      },
+      "badges": [
+        {
+          "kind": "pub"
+        }
+      ]
+    },
+    {
+      "id": "fn:unfinished",
+      "kind": "fn",
+      "label": "unfinished",
+      "range": {
+        "start": {
+          "line": 2,
+          "character": 0
+        },
+        "end": {
+          "line": 8,
+          "character": 17
+        }
+      }
+    }
+  ],
+  "edges": [],
+  "groups": [],
+  "notes": [
+    {
+      "severity": "warning",
+      "message": "2 syntax error(s); items around them are shown best-effort"
+    }
+  ]
+}

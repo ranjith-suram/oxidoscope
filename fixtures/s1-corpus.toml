@@ -1,0 +1,28 @@
+# S1 benchmark corpus (specs/S1-wasm-syntax-core). `cargo xtask fetch-corpus` downloads these
+# crate versions from crates.io into target/corpus/ (never committed) and copies each file to
+# target/corpus/<name>.rs. It also derives broken-*.rs variants from `medium`.
+# Only this restricted TOML subset is supported: [[file]] tables with string values.
+
+[[file]]
+name = "small"
+crate = "tokio"
+version = "1.54.1"
+path = "src/runtime/task/id.rs"
+
+[[file]]
+name = "medium"
+crate = "tokio"
+version = "1.54.1"
+path = "src/sync/mpsc/bounded.rs"
+
+[[file]]
+name = "large-code"
+crate = "regex-syntax"
+version = "0.8.12"
+path = "src/ast/parse.rs"
+
+[[file]]
+name = "large-tables"
+crate = "regex-syntax"
+version = "0.8.12"
+path = "src/unicode_tables/property_bool.rs"
