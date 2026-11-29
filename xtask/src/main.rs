@@ -2,7 +2,7 @@
 
 mod bench_browser;
 
-use std::collections::BTreeSet;
+use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode, Stdio};
@@ -217,19 +217,26 @@ fn fetch_corpus() -> Result<(), String> {
     let crates = corpus.join("crates");
     fs::create_dir_all(&crates).map_err(|e| e.to_string())?;
 
-    let wanted: BTreeSet<_> = files
+    // Each crate with the source files the manifests need from it.
+    let mut wanted: BTreeMap<(String, String), Vec<String>> = BTreeMap::new();
+    for (krate, version, path) in files
         .iter()
-        .map(|f| (f.krate.clone(), f.version.clone()))
-        .chain(
-            functions
-                .iter()
-                .map(|f| (f.krate.clone(), f.version.clone())),
-        )
-        .collect();
-    for (krate, version) in wanted {
+        .map(|f| (&f.krate, &f.version, &f.path))
+        .chain(functions.iter().map(|f| (&f.krate, &f.version, &f.path)))
+    {
+        wanted
+            .entry((krate.clone(), version.clone()))
+            .or_default()
+            .push(path.clone());
+    }
+    for ((krate, version), paths) in wanted {
         let dir = crates.join(format!("{krate}-{version}"));
-        if dir.exists() {
+        // A directory alone is not enough: a CI cache can restore it with files missing.
+        if paths.iter().all(|p| dir.join(p).is_file()) {
             continue;
+        }
+        if dir.exists() {
+            fs::remove_dir_all(&dir).map_err(|e| e.to_string())?;
         }
         fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
         let url = format!("https://static.crates.io/crates/{krate}/{krate}-{version}.crate");

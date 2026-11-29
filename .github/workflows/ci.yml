@@ -38,6 +38,9 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
+          # v5 sees `packageManager: pnpm` in package.json and would cache pnpm, which this
+          # job does not install or need.
+          package-manager-cache: false
       # wasm-opt is not installed here: build-wasm skips it, which makes the module slightly
       # larger and slower than a release build, so passing the budgets is conservative.
       - run: cargo xtask build-wasm
