@@ -63,4 +63,4 @@ Small prototypes that remove the risks listed in [03-architecture.md](03-archite
 ## Immediate next steps
 
 1. Settle the remaining decisions (D2, D6, D8), or accept the recommendations.
-2. Run spikes **S2** (flowchart readability) and **S3** (one UI in both IDEs). S1 is done.
+2. Run spike **S3** (one UI in both IDEs). S1 and S2 are done.

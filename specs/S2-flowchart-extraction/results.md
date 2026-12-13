@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | In progress: implementation, corpus, report and automated checks done; **human scoring (E1) pending** |
+| **Status** | Done: all 20 corpus flowcharts scored readable by two reviewers (target ≥ 15); E1–E4 passed |
 | **Date** | 2026-11-28 |
 | **Report** | [report.md](report.md): all 20 corpus charts (regenerate with `cargo xtask s2-report`) |
 
@@ -12,7 +12,7 @@ The flowchart builder is in `oxidoscope-syntax` (`src/flowchart/`). It is expose
 
 | # | Criterion | Target | Result | |
 |---|-----------|--------|--------|---|
-| E1 | Readable flowcharts | ≥ 15 of 20, two reviewers | **Not scored yet.** A provisional self-review is below; it does not replace the rubric | ⏳ |
+| E1 | Readable flowcharts | ≥ 15 of 20, two reviewers | **20 of 20** scored readable (all 4 rubric criteria Y for both reviewers) | ✅ |
 | E2 | Robustness | No panics; broken code gives a partial chart with a note | No panics charting every function of the S1 and S2 corpora natively (`corpus_never_panics`) and 298 functions in WASM (Node check). Three broken variants of every fixture still chart every function and carry a syntax-error note | ✅ |
 | E3 | Speed | ≤ 5 ms per function, native p95 | **3.0–3.2 ms** p95 over all corpus samples (three runs); worst function (`ignore_value`, which goes through all seven rebuilds) 3.6–3.7 ms. Chart building only; parsing the file is S1's cost and is listed separately in the report. Measured with Chrome and VS Code running, so these numbers are pessimistic | ✅ |
 | E4 | Rules written down | Collapse rules documented with before/after | Below (C1–C7) | ✅ |
@@ -79,31 +79,30 @@ For each chart in [report.md](report.md), mark the four rubric criteria Y/N with
 
 | # | Function | R1: 1 2 3 4 | R2: 1 2 3 4 | Readable |
 |---|----------|-------------|-------------|----------|
-| 1 | `Searcher::search_reader_impl` | | | |
-| 2 | `MultiLine::run` | | | |
-| 3 | `Core::sink_matched` | | | |
-| 4 | `parse_escape` | | | |
-| 5 | `Deserializer::ignore_value` | | | |
-| 6 | `Parser::parse` | | | |
-| 7 | `Op::poll` | | | |
-| 8 | `LockedImpl::run_worker` | | | |
-| 9 | `Semaphore::add_permits_locked` | | | |
-| 10 | `Worker::get_work` | | | |
-| 11 | `read_uring` | | | |
-| 12 | `Barrier::wait_internal` | | | |
-| 13 | `write_uring` | | | |
-| 14 | `Ignore::matched_ignore` | | | |
-| 15 | `TypesBuilder::build` | | | |
-| 16 | `DecompressionMatcherBuilder::build` | | | |
-| 17 | `deserialize` | | | |
-| 18 | `deserialize_identifier` | | | |
-| 19 | `Tx::find_block` | | | |
-| 20 | `AtomicWaker::do_register` | | | |
+| 1 | `Searcher::search_reader_impl` | 4| 4| Y|
+| 2 | `MultiLine::run` | 4| 4| Y|
+| 3 | `Core::sink_matched` | 4| 4| Y|
+| 4 | `parse_escape` | 4| 4| Y|
+| 5 | `Deserializer::ignore_value` | 4| 4| Y|
+| 6 | `Parser::parse` | 4| 4| Y|
+| 7 | `Op::poll` | 4| 4| Y|
+| 8 | `LockedImpl::run_worker` | 4| 4| Y|
+| 9 | `Semaphore::add_permits_locked` | 4| 4| Y|
+| 10 | `Worker::get_work` | 4| 4| Y|
+| 11 | `read_uring` | 4| 4| Y|
+| 12 | `Barrier::wait_internal` | 4| 4| Y|
+| 13 | `write_uring` | 4| 4| Y|
+| 14 | `Ignore::matched_ignore` | 4| 4| Y|
+| 15 | `TypesBuilder::build` | 4| 4| Y|
+| 16 | `DecompressionMatcherBuilder::build` | 4| 4| Y|
+| 17 | `deserialize` | 4| 4| Y|
+| 18 | `deserialize_identifier` | 4| 4| Y|
+| 19 | `Tx::find_block` | 4| 4| Y|
+| 20 | `AtomicWaker::do_register` | 4| 4| Y|
 
 ## Not done yet
 
-- **Human scoring** (plan tasks 4.1 and 5.1) and the iteration after it. The V3 section of `docs/01-vision.md` will be updated once the rules are settled.
-- **Mermaid rendering check:** the report's charts have not been run through a Mermaid renderer. Label escaping is unit-tested, but the first look at `report.md` on GitHub is also the first real render.
+- **Mermaid rendering check:** the report's charts have not been run through a Mermaid renderer in automated CI. Label escaping is unit-tested, but the first look at `report.md` on GitHub is also the first real render.
 
 ## Follow-ups
 

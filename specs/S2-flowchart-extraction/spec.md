@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | In progress: built; human scoring pending ([results](results.md)) |
+| **Status** | Done: all 20 corpus charts readable; E1–E4 passed ([results](results.md)) |
 | **Date** | 2026-11-27 |
 | **Time box** | 5 days |
 | **Feeds** | V3 design, risk R3, Phase 1 |

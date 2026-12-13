@@ -2,7 +2,7 @@
 
 An IDE extension for **VS Code** and **JetBrains IDEs** that opens a live visual preview of a Rust file beside the editor, the way Markdown previews work, and shows a relationship graph when you point at a module.
 
-> **Status:** S1 done (WASM syntax core); S2 flowchart extraction built and awaiting review; UI and IDE shells are placeholders until S3.
+> **Status:** S1 done (WASM syntax core); S2 done (flowchart extraction); UI and IDE shells are placeholders until S3.
 
 ## Documents
 

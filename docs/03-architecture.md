@@ -276,7 +276,7 @@ oxidoscope/
 |---|------|--------|------------|-------|
 | R1 | `ra_ap_*` API churn | Ongoing maintenance | Confine it to `oxidoscope-semantic`; pin versions and bump monthly; keep tree-sitter as the tier S fallback | S6 |
 | R2 | `ra_ap_syntax` cannot be built or is too large for `wasm32` | MVP architecture | ✅ Retired by S1: builds, 138 KB gzipped, fast. Its `Parse` drop thread panics on `wasm32`; trees are built via public APIs instead (`crates/syntax/src/parse.rs`) | S1 |
-| R3 | Flowcharts are unreadable for real functions (long `match`es, closures, iterator chains) | Core value | Collapse rules, "summarise iterator chain" nodes, and testing on real crates | S2 |
+| R3 | Flowcharts are unreadable for real functions (long `match`es, closures, iterator chains) | Core value | ✅ Retired by S2: 20 of 20 corpus functions scored readable with collapse rules C1–C7; p95 build time ~3 ms | S2 |
 | R4 | JCEF quirks: remote and split mode, DevTools access, rendering glitches | JetBrains UX | Self-contained bundle; a static SVG fallback; test in a real split-mode setup | S3 |
 | R5 | Rich hovers (SVG) not supported in one IDE | UX2 | The preview pane follows the hover or caret instead | S4 |
 | R6 | `TextEditorWithPreview` around `.rs` files conflicts with the Rust plugin | JetBrains UX | Use the tool-window option instead | S5 |
