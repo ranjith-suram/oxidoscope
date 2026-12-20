@@ -17,6 +17,8 @@ editors/jetbrains/src/main/resources/ui/
 .idea/
 .vscode/*
 !.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/tasks.json
 .DS_Store
 
 # Local tool config

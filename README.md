@@ -2,7 +2,7 @@
 
 An IDE extension for **VS Code** and **JetBrains IDEs** that opens a live visual preview of a Rust file beside the editor, the way Markdown previews work, and shows a relationship graph when you point at a module.
 
-> **Status:** S1 done (WASM syntax core); S2 done (flowchart extraction); UI and IDE shells are placeholders until S3.
+> **Status:** S1 done (WASM syntax core); S2 done (flowchart extraction); S3 in progress (shared UI builds and renders flowcharts from WASM in the browser and in IntelliJ IDEA; interactive IDE checks pending).
 
 ## Documents
 
@@ -76,10 +76,10 @@ pnpm dev:ui
 
 `pnpm dev:ui` runs the preview in a plain browser against a mock host, with no IDE needed.
 
-- **VS Code:** open `editors/vscode` and run the extension host (F5) after `pnpm build`.
-- **JetBrains:** in `editors/jetbrains`, generate the Gradle wrapper once (`gradle wrapper --gradle-version 9.9.3`), then run `./gradlew runIde` after building the UI.
+- **VS Code:** after `pnpm build`, run the "Oxidoscope: VS Code extension" launch configuration (F5) from the repo root.
+- **JetBrains:** in `editors/jetbrains`, run `./gradlew runIde` after building the UI (`-PrunIdeProject=<dir>` opens a project right away; `oxidoscope.dev=true` is set, which shows the timing footer).
 
-> The UI, VS Code and JetBrains code in this skeleton has not been compiled yet. Spike S3 does the first real build of each.
+> The UI also needs the WASM module: run `cargo xtask build-wasm` (needs the `wasm32-unknown-unknown` target and `wasm-bindgen-cli` 0.2.130) before `pnpm build`.
 
 ## License
 

@@ -1,0 +1,78 @@
+# S3 Results: One UI in Both IDEs
+
+| | |
+|---|---|
+| **Status** | In progress: everything that can be checked without a person at the IDE is done; the interactive checks (E2–E4, R5, VS Code and RustRover runs) are listed under "Manual checks" |
+| **Date** | 2026-12-19 |
+
+## Summary
+
+One Svelte bundle (`ui/dist`) now runs unchanged in a plain browser (mock host), the VS Code webview shell and a JCEF browser in IntelliJ IDEA 2025.3. It loads the S1/S2 WASM module, charts the open file with `flowchartAll`, lays the chart out with ELK in an inline Web Worker and renders it with Svelte Flow. Shell-specific code lives only in `ui/src/host/*` (R1).
+
+| # | Criterion | Target | Result | |
+|---|-----------|--------|--------|---|
+| E1 | Hello graph renders | Every target IDE build | Browser (mock host): load_config chart, 10 nodes and 13 edges. IntelliJ IDEA 2025.3 (`runIde`): chart rendered from WASM under the resource handler, logged by the UI. VS Code 1.90 / 1.148, RustRover 2025.3 / 2026.3, IDEA 2026.3: **not run yet** | ⏳ |
+| E2 | Reveal and caret sync | Both ways in both shells | Logic unit-tested (function under caret, smallest-range highlight); browser shows the caret-line highlight; reveal sent from a node click in the mock host. **In-IDE check pending** | ⏳ |
+| E3 | Round trip | ≤ 50 ms p95 | Dev footer "Measure round trip" (100 × `ping`/`pong`) is built. The mock host replies in a microtask, so its 0.00 ms is meaningless. **To be measured in each shell** | ⏳ |
+| E4 | Live theme switch | Both shells | Implemented: VS Code via `--vscode-*` variables plus a body-class observer for the kind; JetBrains via `LafManagerListener` and `EditorColorsManager.TOPIC`. **In-IDE check pending** | ⏳ |
+| E5 | ELK worker and WASM load | Both shells | Browser ✅, JCEF resource handler ✅ (chart rendered in IDEA 2025.3). VS Code pending | ⏳ |
+| E6 | First render | ≤ 500 ms | Headless Chrome without GPU: 360, 389 and 525 ms from navigation start (381 ms after the document arrived in the 525 ms run). In-IDE numbers pending; the JetBrains run logged 61.8 s only because the file was opened a minute after the tool window | ⏳ |
+| E7 | R1–R5 | All pass | R1 ✅, R2 ✅, R3 ✅ (positions unit-tested in Kotlin). R4: CSP in both shells, JCEF blocks every other origin; no-CSP-violation check in VS Code pending. R5 pending | ⏳ |
+
+Evidence from the automated runs is in `target/s3/` (not committed): `mock-host.png`, `browser-check.txt`, `mock-host-console.txt`, `runide-log-excerpt.txt`.
+
+## Decisions
+
+**JCEF asset serving: resource handler.** A per-browser `CefRequestHandler` on the browser's `JBCefClient` serves the plugin jar's `/ui` under `http://oxidoscope.localhost/`. `index.html` is rewritten on the way out: the JS bridge is injected before the module script, the dev flag is set on `<body>`, and a nonce-based CSP header is added (`connect-src 'self'`, `worker-src blob:`, `'wasm-unsafe-eval'`). Every other origin gets a 403 and navigations elsewhere are cancelled (R4). The worker and the `.wasm` module both work this way. The skeleton's inline page is kept behind `-Doxidoscope.jcef.inline=true`, untested, and cannot load the `.wasm` file. The global `CefApp.registerSchemeHandlerFactory` is not used.
+
+**Theme mapping (JetBrains).** Background, foreground and the monospace font come from the editor colour scheme, so the preview matches the editor beside it. Muted (`JBUI.CurrentTheme.ContextHelp.FOREGROUND`), accent (`JBUI.CurrentTheme.Link.Foreground.ENABLED`), border (`JBColor.border()`), error (`JBColor.RED`) and the UI font come from the look-and-feel. The kind is `highContrast` when the LaF name says so, otherwise dark or light from the background. VS Code needs no theme message: the UI maps `--vscode-*` variables and reads the kind from the body classes.
+
+**Protocol v1** (`ui/src/host/protocol.ts`, mirrored in `extension.ts` and `Protocol.kt`):
+
+| Direction | Messages |
+|-----------|----------|
+| Shell → UI | `document {uri, text, version}`, `caret {uri, position}`, `theme {kind, tokens}`, `pong {id}` |
+| UI → shell | `ready`, `reveal {uri, range}`, `log {level, message}`, `ping {id}` |
+
+There is **no `highlight` message**, which differs from the spec. The UI owns the IR ranges and the shells have no node IDs, so the UI derives the highlighted node from `caret`: the smallest node range containing the caret, otherwise the smallest on the caret line. Positions are zero-based line plus UTF-16 column. JetBrains converts from document offsets (`Positions.kt`), not logical columns. JetBrains parses messages with kotlinx.serialization. The plugin compiles against 1.13.0 but does not bundle it, because the platform ships its own copy.
+
+**Data path.** On each `document`, the UI calls `flowchartAll` once and caches the graphs. A caret move only re-picks the function (the last entry node at or before the caret line) and never re-parses. The mock host sends `fixtures/flowchart/load_config.rs`. `fixtures/ir/load_config.flowchart.json` is generated by the CLI, and CI checks that it is fresh.
+
+## Working version set
+
+Vite 8.4.4 (`build.rollupOptions` output naming still honoured, so `ui/dist` has exactly `index.html`, `oxidoscope.js`, `oxidoscope.css` and `oxidoscope_wasm_bg.wasm`), Svelte 5.61.1, `@xyflow/svelte` 2.1.0, elkjs 0.12.2, pnpm 12.23.0, Gradle 9.9.3, IntelliJ Platform Gradle Plugin 2.20.1, Kotlin 2.4.21 (language and API level 2.2, because 2025.3 bundles stdlib 2.2.20), wasm-bindgen 0.2.130. `verifyPlugin` reports Compatible on IU 253.28294 (2025.3) and 263.7307 (2026.3). The only findings are deprecated `ToolWindowFactory` members that Kotlin bridges.
+
+## Shell quirks
+
+- **`CefResourceHandler` changed in 2026.2.** `open`, `read` and `skip` became abstract next to the old methods, with callback types that 2025.3 lacks. A plain implementation fails `verifyPlugin` on 262 and later. The handler is therefore a `java.lang.reflect.Proxy` that answers both generations by method name.
+- **IntelliJ IDEA 2025.3 ships JCEF 137**, older than VS Code's Chromium 150. S1's JCEF numbers should be taken on both 2025.3 and 2026.3.
+- **First `runIde` blocks on consent and trust dialogs.** `tasks.runIde` sets the system properties that skip them.
+- **`@xyflow/svelte` 2 has `forceColorMode`**, not `colorMode`.
+- **ELK and loop-back edges.** Feeding loop-back edges to ELK reversed the loop and tangled the chart, so they are drawn but left out of the layout. Their routing is still rough (see the screenshot).
+- **pnpm 12 fails `pnpm install` on unapproved install scripts.** Both esbuild's and `@vscode/vsce-sign`'s are denied in `pnpm-workspace.yaml` (`allowBuilds`).
+- **Disk use.** `verifyPlugin` with `recommended()` downloaded four IDEs (about 30 GB). It now checks exactly the 2025.3 floor and 2026.3, and the CI job frees runner disk first.
+
+## Manual checks (to fill in)
+
+Build first: `cargo xtask build-wasm && pnpm install && pnpm build`. The dev footer (first render, "Measure round trip") shows in the VS Code extension host and in `runIde`.
+
+| Check | VS Code 1.90 | VS Code 1.148 | IDEA 2025.3 | IDEA 2026.3 | RustRover 2025.3 | RustRover 2026.3 |
+|-------|---|---|---|---|---|---|
+| E1 chart renders for an open `.rs` file | | | | | | |
+| E2 caret move highlights the node; node click selects its range | | | | | | |
+| E3 round trip p95 (ms) | | | | | | |
+| E4 light ↔ dark applies live | | | | | | |
+| E6 first render (ms, `since-document-ms` from the log) | | | | | | |
+| R4 no CSP errors in the webview DevTools console | | | | | | |
+| R5 open and close ×20, no leaked listeners or browsers | | | | | | |
+
+Also run the S1 bench page (`ui/bench.html`) in JCEF (plan task 3.1) and add the numbers to S1's results. Then take a screenshot per IDE.
+
+## Follow-ups
+
+1. Loop and `unsafe` groups are not drawn as containers yet, and loop-back edge routing needs work.
+2. Every edit re-lays out the chart and resets the viewport. Keep zoom and pan when the same function is re-charted.
+3. `flowchartAll` on every edit charts every function. For large files, chart only the function under the caret, as S2 follow-up 2 suggests.
+4. Add a LICENSE file to `editors/vscode`; `vsce` warns about it.
+5. Snyk Code reports two Low findings for the webview `message` listener (no origin check). In a VS Code webview only the extension host posts messages, but a type guard on incoming messages is cheap.
+6. The CI `ui` and `jetbrains` jobs have not run on GitHub yet.

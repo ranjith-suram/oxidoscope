@@ -47,3 +47,69 @@ jobs:
       - run: cargo xtask fetch-corpus
       - run: cargo build --release -p oxidoscope
       - run: node ui/bench/node-check.mjs target/release/oxidoscope target/corpus --budgets ui/bench/budgets.json
+
+  # The shared preview UI and the VS Code extension: type checks, the pure-logic tests, the
+  # production bundle (R2 file names) and the .vsix. The UI needs the WASM module first.
+  ui:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      # Must match the exact `wasm-bindgen` pin in Cargo.toml.
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-bindgen@0.2.130
+      - run: cargo xtask build-wasm
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: pnpm --filter @oxidoscope/ui test
+      - run: pnpm build
+      - name: Bundle has the fixed file names
+        run: |
+          test "$(ls ui/dist | sort | tr '\n' ' ')" = "index.html oxidoscope.css oxidoscope.js oxidoscope_wasm_bg.wasm "
+      - run: pnpm --filter oxidoscope package
+      - name: IR fixture is up to date
+        run: |
+          cargo run -q -p oxidoscope -- dump --fn load_config fixtures/flowchart/load_config.rs > fixtures/ir/load_config.flowchart.json
+          git diff --exit-code fixtures/ir
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ui-dist
+          path: ui/dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vscode-vsix
+          path: editors/vscode/*.vsix
+
+  # The JetBrains plugin bundles ui/dist, so it builds from the `ui` job's artifact.
+  jetbrains:
+    needs: ui
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      # verifyPlugin downloads two full IDEs; hosted runners have ~14 GB free.
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+      - uses: actions/download-artifact@v4
+        with:
+          name: ui-dist
+          path: ui/dist
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v5
+      - run: ./gradlew test buildPlugin verifyPlugin
+        working-directory: editors/jetbrains
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jetbrains-plugin
+          path: editors/jetbrains/build/distributions/*.zip

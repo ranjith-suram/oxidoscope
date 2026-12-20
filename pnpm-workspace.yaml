@@ -1,3 +1,9 @@
 packages:
   - ui
   - editors/vscode
+
+# Third-party install scripts that pnpm may run. Both are denied: esbuild works through its
+# platform package, and @vscode/vsce-sign is only needed for Marketplace signing.
+allowBuilds:
+  esbuild: false
+  '@vscode/vsce-sign': false

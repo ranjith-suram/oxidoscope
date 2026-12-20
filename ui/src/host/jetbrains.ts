@@ -1,4 +1,5 @@
 import type { Host, HostMessage, UiMessage } from './protocol';
+import { devFromBody } from './protocol';
 
 declare global {
   interface Window {
@@ -16,6 +17,7 @@ export function jetbrainsHost(): Host | null {
   window.__oxidoscopeReceive = (message) => handlers.forEach((h) => h(message));
   return {
     kind: 'jetbrains',
+    dev: devFromBody(),
     send: (message: UiMessage) => bridge.postMessage(JSON.stringify(message)),
     onMessage: (handler) => handlers.push(handler),
   };

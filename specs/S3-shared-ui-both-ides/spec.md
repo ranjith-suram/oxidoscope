@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft |
+| **Status** | In progress |
 | **Date** | 2026-11-27 |
 | **Time box** | 4 days |
 | **Feeds** | D1 (both IDEs from day one), risk R4, Phase 1 |

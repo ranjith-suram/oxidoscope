@@ -5,9 +5,18 @@
   --ox-fg: #1f2328;
   --ox-muted: #656d76;
   --ox-accent: #b7410e; /* rust */
+  --ox-error: #d1242f;
   --ox-border: #d0d7de;
   --ox-font: system-ui, sans-serif;
   --ox-mono: ui-monospace, monospace;
+  --ox-font-size: 13px;
+  --ox-mono-size: 12px;
+}
+
+html,
+body,
+#app {
+  height: 100%;
 }
 
 body {
@@ -15,4 +24,5 @@ body {
   background: var(--ox-bg);
   color: var(--ox-fg);
   font-family: var(--ox-font);
+  font-size: var(--ox-font-size);
 }

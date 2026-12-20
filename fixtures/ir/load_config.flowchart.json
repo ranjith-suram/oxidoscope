@@ -1,0 +1,219 @@
+{
+  "schemaVersion": 1,
+  "view": "flowchart",
+  "nodes": [
+    {
+      "id": "fn:load_config/entry",
+      "kind": "entry",
+      "label": "load_config",
+      "detail": "pub fn load_config(path: &Path) -> Result<Config, Error>",
+      "range": {
+        "start": {
+          "line": 3,
+          "character": 0
+        },
+        "end": {
+          "line": 3,
+          "character": 57
+        }
+      }
+    },
+    {
+      "id": "fn:load_config/stmt0",
+      "kind": "stmt",
+      "label": "let text = fs::read_to_string(path)?",
+      "range": {
+        "start": {
+          "line": 4,
+          "character": 4
+        },
+        "end": {
+          "line": 4,
+          "character": 41
+        }
+      }
+    },
+    {
+      "id": "fn:load_config/stmt1",
+      "kind": "stmt",
+      "label": "let cfg = toml::from_str(&text)?",
+      "range": {
+        "start": {
+          "line": 5,
+          "character": 4
+        },
+        "end": {
+          "line": 5,
+          "character": 45
+        }
+      }
+    },
+    {
+      "id": "fn:load_config/if0",
+      "kind": "branch",
+      "label": "if cfg.workers == 0",
+      "range": {
+        "start": {
+          "line": 6,
+          "character": 4
+        },
+        "end": {
+          "line": 6,
+          "character": 23
+        }
+      }
+    },
+    {
+      "id": "fn:load_config/if0.then/ret0",
+      "kind": "stmt",
+      "label": "return Err(Error::InvalidWorkers)",
+      "range": {
+        "start": {
+          "line": 7,
+          "character": 8
+        },
+        "end": {
+          "line": 7,
+          "character": 41
+        }
+      }
+    },
+    {
+      "id": "fn:load_config/loop0",
+      "kind": "loop",
+      "label": "for plugin in &cfg.plugins",
+      "range": {
+        "start": {
+          "line": 9,
+          "character": 4
+        },
+        "end": {
+          "line": 9,
+          "character": 30
+        }
+      }
+    },
+    {
+      "id": "fn:load_config/loop0.body/stmt0",
+      "kind": "stmt",
+      "label": "plugin.validate()?",
+      "range": {
+        "start": {
+          "line": 10,
+          "character": 8
+        },
+        "end": {
+          "line": 10,
+          "character": 26
+        }
+      },
+      "group": "fn:load_config/loop0"
+    },
+    {
+      "id": "fn:load_config/stmt2",
+      "kind": "stmt",
+      "label": "Ok(cfg)",
+      "range": {
+        "start": {
+          "line": 12,
+          "character": 4
+        },
+        "end": {
+          "line": 12,
+          "character": 11
+        }
+      }
+    },
+    {
+      "id": "fn:load_config/exit",
+      "kind": "exit",
+      "label": "return"
+    },
+    {
+      "id": "fn:load_config/error",
+      "kind": "errorExit",
+      "label": "early return (?)"
+    }
+  ],
+  "edges": [
+    {
+      "from": "fn:load_config/entry",
+      "to": "fn:load_config/stmt0",
+      "kind": "controlFlow"
+    },
+    {
+      "from": "fn:load_config/stmt0",
+      "to": "fn:load_config/error",
+      "kind": "errorFlow",
+      "label": "?"
+    },
+    {
+      "from": "fn:load_config/stmt0",
+      "to": "fn:load_config/stmt1",
+      "kind": "controlFlow"
+    },
+    {
+      "from": "fn:load_config/stmt1",
+      "to": "fn:load_config/error",
+      "kind": "errorFlow",
+      "label": "?"
+    },
+    {
+      "from": "fn:load_config/stmt1",
+      "to": "fn:load_config/if0",
+      "kind": "controlFlow"
+    },
+    {
+      "from": "fn:load_config/if0",
+      "to": "fn:load_config/if0.then/ret0",
+      "kind": "controlFlow",
+      "label": "yes"
+    },
+    {
+      "from": "fn:load_config/if0.then/ret0",
+      "to": "fn:load_config/exit",
+      "kind": "controlFlow"
+    },
+    {
+      "from": "fn:load_config/if0",
+      "to": "fn:load_config/loop0",
+      "kind": "controlFlow",
+      "label": "no"
+    },
+    {
+      "from": "fn:load_config/loop0",
+      "to": "fn:load_config/loop0.body/stmt0",
+      "kind": "controlFlow"
+    },
+    {
+      "from": "fn:load_config/loop0.body/stmt0",
+      "to": "fn:load_config/error",
+      "kind": "errorFlow",
+      "label": "?"
+    },
+    {
+      "from": "fn:load_config/loop0.body/stmt0",
+      "to": "fn:load_config/loop0",
+      "kind": "loopBack"
+    },
+    {
+      "from": "fn:load_config/loop0",
+      "to": "fn:load_config/stmt2",
+      "kind": "controlFlow",
+      "label": "done"
+    },
+    {
+      "from": "fn:load_config/stmt2",
+      "to": "fn:load_config/exit",
+      "kind": "controlFlow"
+    }
+  ],
+  "groups": [
+    {
+      "id": "fn:load_config/loop0",
+      "kind": "loop",
+      "label": "for plugin in &cfg.plugins"
+    }
+  ],
+  "notes": []
+}

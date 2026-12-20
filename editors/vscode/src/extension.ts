@@ -1,11 +1,13 @@
 import * as vscode from 'vscode';
 import { randomBytes } from 'node:crypto';
 
-// Message shapes mirror ui/src/host/protocol.ts.
+// Message shapes mirror ui/src/host/protocol.ts (protocol v1). Theme needs no message here:
+// the UI reads the --vscode-* variables and the body classes VS Code maintains.
 type UiMessage =
   | { type: 'ready' }
   | { type: 'reveal'; uri: string; range: { start: Pos; end: Pos } }
-  | { type: 'log'; level: 'info' | 'warn' | 'error'; message: string };
+  | { type: 'log'; level: 'info' | 'warn' | 'error'; message: string }
+  | { type: 'ping'; id: number };
 type Pos = { line: number; character: number };
 
 const DEBOUNCE_MS = 100;
@@ -13,7 +15,7 @@ const DEBOUNCE_MS = 100;
 export function activate(context: vscode.ExtensionContext) {
   context.subscriptions.push(
     vscode.commands.registerCommand('oxidoscope.openPreviewToSide', () =>
-      Preview.show(context.extensionUri),
+      Preview.show(context.extensionUri, context.extensionMode !== vscode.ExtensionMode.Production),
     ),
   );
 }
@@ -27,7 +29,7 @@ class Preview {
   private ready = false;
   private timer: NodeJS.Timeout | undefined;
 
-  static show(extensionUri: vscode.Uri) {
+  static show(extensionUri: vscode.Uri, dev: boolean) {
     if (Preview.current) {
       Preview.current.panel.reveal(vscode.ViewColumn.Beside, true);
       return;
@@ -42,12 +44,13 @@ class Preview {
         localResourceRoots: [vscode.Uri.joinPath(extensionUri, 'media', 'ui')],
       },
     );
-    Preview.current = new Preview(panel, extensionUri);
+    Preview.current = new Preview(panel, extensionUri, dev);
   }
 
   private constructor(
     private readonly panel: vscode.WebviewPanel,
     private readonly extensionUri: vscode.Uri,
+    private readonly dev: boolean,
   ) {
     panel.webview.html = this.html();
     panel.onDidDispose(() => this.dispose(), null, this.disposables);
@@ -81,6 +84,9 @@ class Preview {
         break;
       case 'log':
         console.log(`[oxidoscope ui] ${message.level}: ${message.message}`);
+        break;
+      case 'ping':
+        void this.panel.webview.postMessage({ type: 'pong', id: message.id });
         break;
     }
   }
@@ -134,11 +140,13 @@ class Preview {
     const asset = (name: string) =>
       webview.asWebviewUri(vscode.Uri.joinPath(this.extensionUri, 'media', 'ui', name));
     const nonce = randomBytes(16).toString('base64');
-    // 'wasm-unsafe-eval' lets the tier S WebAssembly module compile (spike S1).
+    // 'wasm-unsafe-eval' lets the tier S WebAssembly module compile (spike S1); the layout
+    // worker is created from a blob: URL (ui/src/graph/layout.ts).
     const csp = [
       "default-src 'none'",
       `style-src ${webview.cspSource} 'unsafe-inline'`,
       `script-src 'nonce-${nonce}' 'wasm-unsafe-eval'`,
+      "worker-src blob:",
       `connect-src ${webview.cspSource}`,
       `font-src ${webview.cspSource}`,
     ].join('; ');
@@ -149,7 +157,7 @@ class Preview {
   <meta http-equiv="Content-Security-Policy" content="${csp}">
   <link rel="stylesheet" href="${asset('oxidoscope.css')}">
 </head>
-<body>
+<body${this.dev ? ' data-oxidoscope-dev="true"' : ''}>
   <div id="app"></div>
   <script type="module" nonce="${nonce}" src="${asset('oxidoscope.js')}"></script>
 </body>

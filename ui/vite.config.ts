@@ -10,6 +10,7 @@ export default defineConfig({
     outDir: 'dist',
     emptyOutDir: true,
     cssCodeSplit: false,
+    chunkSizeWarningLimit: 2000,
     rollupOptions: {
       output: {
         entryFileNames: 'oxidoscope.js',
